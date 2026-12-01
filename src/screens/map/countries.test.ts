@@ -57,3 +57,22 @@ describe("country polygons", () => {
     expect(spain?.properties).toMatchObject({ name: "Spain", continent: "Europe", subregion: "Southern Europe" });
   });
 });
+
+describe("companion geo files", () => {
+  const load = (n: string) =>
+    JSON.parse(readFileSync(join(process.cwd(), "public/geo", n), "utf8")) as { type: string; features: { properties: Record<string, unknown>; geometry: { type: string } }[] };
+
+  it.each(["coast.json", "boundaries.json", "country-labels.json"])("%s parses with >100 features", (name) => {
+    const f = load(name);
+    expect(f.type).toBe("FeatureCollection");
+    expect(f.features.length).toBeGreaterThan(100);
+  });
+
+  it("every label point has a name and a rank of 1-4", () => {
+    for (const f of load("country-labels.json").features) {
+      expect(f.geometry.type).toBe("Point");
+      expect(typeof f.properties.name).toBe("string");
+      expect([1, 2, 3, 4]).toContain(f.properties.rank);
+    }
+  });
+});
