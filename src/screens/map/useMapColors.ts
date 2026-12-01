@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useResolvedTheme } from "../../shell/theme";
 import { DIVERGING_VARS, readToken, toRgba } from "../../ui/palette";
+import { TRIP_COLORS } from "../../lib/tripColors";
 import { CLIMATE_MODES, modeRampVars, type ClimateMode } from "../../lib/climate";
 
 // Canvas colours for the MapLibre globe, read from tokens.css (the original atlas
@@ -21,6 +22,14 @@ export interface MapColors {
   equator: string;
   label: string;
   halo: string;
+  /** Land outline, and the soft waterline halo in the sea around it. */
+  coast: string;
+  waterline: string;
+  /** Country names (mono caps) and ocean / sea names (italic serif). */
+  labelCountry: string;
+  labelWater: string;
+  /** Trip identity colours for the theme, index-aligned with TRIP_COLORS. */
+  trip: string[];
   /** City dots: ink. */
   dot: string;
   /** Paper: casings and dot strokes. */
@@ -63,6 +72,11 @@ function read(theme: "light" | "dark"): MapColors {
     equator: t("--equator", dark ? "rgba(238,242,248,0.22)" : "rgba(28,24,20,0.22)"),
     label: t("--map-label", dark ? "#b8c2d6" : "#3a342b"),
     halo: t("--land", dark ? "#1f2738" : "#d6c6a2"),
+    coast: t("--map-coast", dark ? "rgba(238,242,248,0.55)" : "rgba(28,24,20,0.65)"),
+    waterline: t("--map-waterline", dark ? "rgba(238,242,248,0.07)" : "rgba(28,24,20,0.09)"),
+    labelCountry: t("--map-label-country", dark ? "#8a94a9" : "#6b624f"),
+    labelWater: t("--map-label-water", dark ? "#6f86ad" : "#7a8a8c"),
+    trip: TRIP_COLORS.map((c, i) => t(`--trip-${String(i + 1).padStart(2, "0")}`, c)),
     dot: t("--map-dot", ink),
     paper: t("--surface", dark ? "#161c2c" : "#fbf5e6"),
     accent: t("--accent", dark ? "#f59e0b" : "#c2680c"),
