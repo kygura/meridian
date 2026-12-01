@@ -484,7 +484,8 @@ describe("applySource", () => {
 
 describe("getLiveEvents", () => {
   const old = "2026-01-01T00:00:00.000Z";
-  const nowOpts = { sleep: noSleep, pauseMs: 0, hostPauseMs: 0, places: PLACES, maxChecks: 9 };
+  // Pinned to the day the answers were recorded: on the real clock the windows move and the count drifts.
+  const nowOpts = { now: NOW_FETCH, sleep: noSleep, pauseMs: 0, hostPauseMs: 0, places: PLACES, maxChecks: 9 };
 
   it("with an empty store, waits for one refresh and returns its events without the internal feed field", async () => {
     const w = fakeNetwork(recordedRequest);
