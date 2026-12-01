@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildStyle } from "./basemap";
+import { describe, expect, it, vi } from "vitest";
+import { buildStyle, loadDetailCoast } from "./basemap";
 import { overlayLayers, overlayPaint, tripColorExpr } from "./overlays";
 import { TRIP_COLORS } from "../../lib/tripColors";
 import type { MapColors } from "./useMapColors";
@@ -47,5 +47,68 @@ describe("trip colours", () => {
     expect(e[0]).toBe("match");
     expect(e[e.length - 1]).toEqual(["get", "color"]);
     expect(overlayPaint(colors, null)["ov-routes-solid"]["line-color"]).toEqual(e);
+  });
+});
+
+describe("detail coast", () => {
+  const zoomOf = (style: ReturnType<typeof buildStyle>, id: string) => {
+    const l = style.layers.find((x) => x.id === id) as { minzoom?: number; maxzoom?: number; source?: string } | undefined;
+    return l && { min: l.minzoom, max: l.maxzoom, source: l.source };
+  };
+
+  it("is off by default: one simplified coast at every zoom", () => {
+    const style = buildStyle(colors, overlayLayers(colors, null, 3, null));
+    expect(zoomOf(style, "coast")).toEqual({ min: undefined, max: undefined, source: "land-outline" });
+    expect(zoomOf(style, "coast-hi")).toBeUndefined();
+    expect(style.sources["land-outline-hi"]).toBeUndefined();
+  });
+
+  it("hands coast and water-lining to the detail outline at zoom 4", () => {
+    const style = buildStyle(colors, overlayLayers(colors, null, 3, null), "english", { detailCoast: true });
+    expect(zoomOf(style, "coast")).toEqual({ min: undefined, max: 4, source: "land-outline" });
+    expect(zoomOf(style, "coast-hi")).toEqual({ min: 4, max: undefined, source: "land-outline-hi" });
+    expect(zoomOf(style, "waterline-outer")).toMatchObject({ max: 4 });
+    expect(zoomOf(style, "waterline-outer-hi")).toEqual({ min: 4, max: 7, source: "land-outline-hi" });
+    const ids = style.layers.map((l) => l.id);
+    expect(ids.indexOf("waterline-inner-hi")).toBeLessThan(ids.indexOf("land"));
+    expect(ids.indexOf("borders-disputed")).toBeLessThan(ids.indexOf("coast-hi"));
+  });
+
+  function fakeMap(zoom: number) {
+    const handlers: Record<string, (() => void)[]> = {};
+    const setData = vi.fn();
+    const map = {
+      zoom,
+      getZoom: () => map.zoom,
+      loaded: () => true,
+      on: (e: string, f: () => void) => (handlers[e] ??= []).push(f),
+      once: (e: string, f: () => void) => (handlers[e] ??= []).push(f),
+      off: (e: string, f: () => void) => (handlers[e] = (handlers[e] ?? []).filter((g) => g !== f)),
+      getSource: () => ({ setData }),
+      zoomTo: (z: number) => {
+        map.zoom = z;
+        for (const f of handlers.zoom ?? []) f();
+      },
+    };
+    return { map, setData };
+  }
+
+  it("fetches once, only when the map nears zoom 4", async () => {
+    const { map, setData } = fakeMap(1.5);
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ type: "FeatureCollection", features: [] })));
+    loadDetailCoast(map as never, fetchFn as never);
+    map.zoomTo(3);
+    expect(fetchFn).not.toHaveBeenCalled();
+    map.zoomTo(3.6);
+    map.zoomTo(5);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(String((fetchFn.mock.calls[0] as unknown[])[0])).toMatch(/\/geo\/coast-hi\.json$/);
+    await vi.waitFor(() => expect(setData).toHaveBeenCalledWith({ type: "FeatureCollection", features: [] }));
+  });
+
+  it("falls back to the simplified coast if the detail file can't be fetched", async () => {
+    const { map, setData } = fakeMap(6);
+    loadDetailCoast(map as never, (async () => new Response("", { status: 404 })) as never);
+    await vi.waitFor(() => expect(setData).toHaveBeenCalledWith(expect.stringMatching(/\/geo\/coast\.json$/)));
   });
 });

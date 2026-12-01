@@ -258,6 +258,8 @@ async function main() {
   const [coastSrc, boundSrc] = await Promise.all([load(process.argv[4], URL_COAST), load(process.argv[5], URL_BOUNDARIES)]);
   const extras: [string, unknown][] = [
     ["coast.json", lineFeatures(coastSrc, 0.08, () => ({}))],
+    // Full 1:50m detail, the same as the land fill, fetched by the map only past zoom 4.
+    ["coast-hi.json", lineFeatures(coastSrc, 0, () => ({}))],
     [
       "boundaries.json",
       lineFeatures(boundSrc, 0.02, (p) => ({ kind: /disputed|indefinite|line of control|breakaway/i.test(String(p.featurecla ?? p.FEATURECLA ?? "")) ? "disputed" : "border" })),

@@ -62,10 +62,16 @@ describe("companion geo files", () => {
   const load = (n: string) =>
     JSON.parse(readFileSync(join(process.cwd(), "public/geo", n), "utf8")) as { type: string; features: { properties: Record<string, unknown>; geometry: { type: string } }[] };
 
-  it.each(["coast.json", "boundaries.json", "country-labels.json"])("%s parses with >100 features", (name) => {
+  it.each(["coast.json", "coast-hi.json", "boundaries.json", "country-labels.json"])("%s parses with >100 features", (name) => {
     const f = load(name);
     expect(f.type).toBe("FeatureCollection");
     expect(f.features.length).toBeGreaterThan(100);
+  });
+
+  it("the detail coast has the same lines as the simplified one, with more points", () => {
+    const points = (n: string) => JSON.stringify(load(n).features).split("],[").length;
+    expect(load("coast-hi.json").features).toHaveLength(load("coast.json").features.length);
+    expect(points("coast-hi.json")).toBeGreaterThan(points("coast.json") * 2);
   });
 
   it("every label point has a name and a rank of 1-4", () => {
