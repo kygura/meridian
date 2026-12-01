@@ -8,8 +8,8 @@ import { join, relative, sep } from "path";
 import { build } from "esbuild";
 import type { Plugin, ResolvedConfig } from "vite";
 
-/** Built files that don't belong in the precache. */
-const SKIP = [/^sw\.js(\.map)?$/, /\.map$/, /(^|\/)LICENSE(\.[a-z]+)?$/i, /\.LICENSE\.txt$/, /(^|\/)\./];
+/** Built files that don't belong in the precache. geo/hi: the map's 1:10m cells (~12 MB), fetched per view. */
+const SKIP = [/^sw\.js(\.map)?$/, /\.map$/, /(^|\/)LICENSE(\.[a-z]+)?$/i, /\.LICENSE\.txt$/, /(^|\/)\./, /^geo\/hi\//];
 
 function walk(dir: string, root = dir): string[] {
   const out: string[] = [];

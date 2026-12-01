@@ -54,14 +54,30 @@ export function tripColorIndex(color: string): number {
   return TRIP_COLORS.indexOf(resolveTripColor(color));
 }
 
-/** CSS value for DOM use: var(--trip-NN) for palette colours (follows theme), else the resolved hex. */
+/** How far Night lifts an off-palette colour toward white (mirrors --trip-lift in dark). */
+export const NIGHT_LIFT = 0.35;
+
+/**
+ * CSS value for DOM use: var(--trip-NN) for palette colours (follows theme); off-palette hexes
+ * are mixed toward white by --trip-lift (0% light, 35% Night) so a dark custom colour stays visible.
+ */
 export function tripColorVar(color: string): string {
   const i = tripColorIndex(color);
-  return i < 0 ? resolveTripColor(color) : `var(--trip-${String(i + 1).padStart(2, "0")})`;
+  return i < 0 ? `color-mix(in srgb, ${resolveTripColor(color)}, white var(--trip-lift, 0%))` : `var(--trip-${String(i + 1).padStart(2, "0")})`;
 }
 
-/** Theme-specific hex for palette colours, else the resolved hex. */
+/** A #rgb/#rrggbb hex mixed toward white by `t` (0..1); anything else is returned as is. */
+export function liftHex(hex: string, t: number): string {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  const ch = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16));
+  return `#${ch.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Theme-specific hex for palette colours; off-palette ones are lifted in Night (see tripColorVar). */
 export function tripColorHex(color: string, dark: boolean): string {
   const i = tripColorIndex(color);
-  return i < 0 ? resolveTripColor(color) : (dark ? TRIP_COLORS_NIGHT : TRIP_COLORS)[i];
+  if (i < 0) return dark ? liftHex(resolveTripColor(color), NIGHT_LIFT) : resolveTripColor(color);
+  return (dark ? TRIP_COLORS_NIGHT : TRIP_COLORS)[i];
 }

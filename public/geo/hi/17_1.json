@@ -1,0 +1,1 @@
+{"land":{"type":"FeatureCollection","features":[]},"coast":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[170.875,10.275],[170.879,10.287],[170.875,10.275]]}}]},"borders":{"type":"FeatureCollection","features":[]}}

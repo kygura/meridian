@@ -11,6 +11,7 @@ import { IconMinus, IconPlus, IconRefresh } from "../../ui/icons";
 import { useMapPrefs } from "../../shell/mapPrefs";
 import { loadCountries, type CountryCollection } from "./countries";
 import { buildStyle, CITY_LABEL_LAYERS, labelFeatures, labelText, loadDetailCoast, repaintBasemap, tintCountries } from "./basemap";
+import { HI_SOURCES, loadDetailTiles } from "./detailTiles";
 
 // Arabic and Hebrew native names need letter joining and right-to-left order, which
 // MapLibre gets from this plugin (self-hosted in public/vendor, BSD-2-Clause). Lazy:
@@ -87,6 +88,8 @@ export default function MapScreen({ active }: MapScreenProps) {
   const [zoom, setZoom] = useState(1.6);
   const [center, setCenter] = useState<[number, number]>(START_CENTER);
   const [countries, setCountries] = useState<CountryCollection | null>(null);
+  // 1:10m country pieces for the cells on screen past HI_ZOOM (detailTiles.ts), tinted like `countries`.
+  const [countriesHi, setCountriesHi] = useState<CountryCollection | null>(null);
   const [countriesError, setCountriesError] = useState(false);
   const [regions, setRegions] = useState<RegionSeason[] | null>(null);
   const [regionsError, setRegionsError] = useState(false);
@@ -154,6 +157,7 @@ export default function MapScreen({ active }: MapScreenProps) {
     });
     map.on("load", () => setLoaded(true));
     const stopDetailCoast = loadDetailCoast(map);
+    const stopDetailTiles = loadDetailTiles(map, (fc) => setCountriesHi(fc as CountryCollection));
     map.on("movestart", () => setTip(null));
 
     const ro = new ResizeObserver(() => map.resize());
@@ -161,6 +165,7 @@ export default function MapScreen({ active }: MapScreenProps) {
     return () => {
       ro.disconnect();
       stopDetailCoast();
+      stopDetailTiles();
       if (zoomRaf) cancelAnimationFrame(zoomRaf);
       map.remove();
       mapRef.current = null;
@@ -288,6 +293,25 @@ export default function MapScreen({ active }: MapScreenProps) {
     if (!map || !loaded || !tinted) return;
     (map.getSource("countries") as maplibregl.GeoJSONSource | undefined)?.setData(tinted);
   }, [loaded, tinted]);
+
+  const tintedHi = useMemo(
+    () =>
+      countriesHi
+        ? tintCountries(countriesHi, prefs.seasons ? regions : null, {
+            mode: climateMode,
+            month,
+            filter: climate,
+            ramps: colors.ramps,
+            excluded: excluded ?? undefined,
+          })
+        : null,
+    [countriesHi, prefs.seasons, regions, month, climateMode, climate, colors.ramps, excluded]
+  );
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !tintedHi) return;
+    (map.getSource(HI_SOURCES.land) as maplibregl.GeoJSONSource | undefined)?.setData(tintedHi);
+  }, [loaded, tintedHi]);
 
   const labels = useMemo(() => labelFeatures(cities), [cities]);
   useEffect(() => {

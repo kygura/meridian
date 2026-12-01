@@ -2,7 +2,7 @@ import type maplibregl from "maplibre-gl";
 import { buildJourneyArcs } from "../../lib/journeyArcs";
 import { flightPath, greatCirclePoints, type FlightHub, type LngLat } from "../../lib/geo";
 import { MODE_LABEL, tripLegs } from "../../lib/legs";
-import { resolveTripColor, TRIP_COLORS } from "../../lib/tripColors";
+import { resolveTripColor, TRIP_COLORS, tripColorHex } from "../../lib/tripColors";
 import type { Booking } from "../../lib/bookingApi";
 import type { City, Journey, LegMode, Trip } from "../../types";
 import { eventKindLabel, recurringWhen } from "../../lib/eventKinds";
@@ -301,6 +301,8 @@ export function anomalyColor(source: AnomalyDatum["source"], colors: MapColors):
 /** GeoJSON for every overlay source. Hidden layers get empty collections. */
 export function buildOverlayData(input: OverlayInput): OverlayData {
   const { colors, show, past, planned, bookings, cities, selectedCityId, styling, events = [], anomalies = [] } = input;
+  // Palette colours stay as stored (tripColorExpr maps them per theme); custom ones lift in Night.
+  const tripLift = (c: string) => (TRIP_COLORS.includes(c) ? c : tripColorHex(c, colors.theme === "dark"));
   const pick: OverlayData["pick"] = { cities: [], arcs: [], stops: [], routes: [], nodes: [], bookings: [], events: [], anomalies: [] };
   const src: Record<OverlaySource, FC> = {
     "ov-cities": EMPTY,
@@ -383,12 +385,12 @@ export function buildOverlayData(input: OverlayInput): OverlayData {
     src["ov-routes"] = {
       type: "FeatureCollection",
       features: planned.routes.map((r, i) =>
-        line(r.path, { i, hid: r.tripId, color: r.color, dashed: !r.confirmed, suggested: r.suggested, ground: r.mode !== "flight" })
+        line(r.path, { i, hid: r.tripId, color: tripLift(r.color), dashed: !r.confirmed, suggested: r.suggested, ground: r.mode !== "flight" })
       ),
     };
     src["ov-nodes"] = {
       type: "FeatureCollection",
-      features: planned.nodes.map((n, i) => point(n.coord, { i, hid: n.tripId, color: n.color })),
+      features: planned.nodes.map((n, i) => point(n.coord, { i, hid: n.tripId, color: tripLift(n.color) })),
     };
     src["ov-bookings"] = {
       type: "FeatureCollection",
