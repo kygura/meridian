@@ -7,6 +7,7 @@ import {
   tripColorHex,
   tripColorIndex,
   tripColorVar,
+  liftHex,
 } from "./tripColors";
 
 describe("tripColors", () => {
@@ -46,14 +47,19 @@ describe("tripColors", () => {
     expect(tripColorVar("b")).toBe("var(--trip-02)");
     expect(tripColorVar("#5b21b6")).toBe("var(--trip-12)");
   });
-  it("tripColorVar returns the hex for off-palette colours", () => {
-    expect(tripColorVar("#123456")).toBe("#123456");
+  it("tripColorVar lifts off-palette colours by the theme's --trip-lift", () => {
+    expect(tripColorVar("#123456")).toBe("color-mix(in srgb, #123456, white var(--trip-lift, 0%))");
+  });
+  it("liftHex mixes toward white and leaves non-hex values alone", () => {
+    expect(liftHex("#000000", 0.5)).toBe("#808080");
+    expect(liftHex("#fff", 0.35)).toBe("#ffffff");
+    expect(liftHex("rgba(1,2,3,1)", 0.5)).toBe("rgba(1,2,3,1)");
   });
   it("tripColorHex picks the theme hex", () => {
     expect(tripColorHex("a", false)).toBe("#b3261e");
     expect(tripColorHex("a", true)).toBe("#ff6b5e");
     expect(tripColorHex("#0f766e", true)).toBe("#2dd4bf");
-    expect(tripColorHex("#123456", true)).toBe("#123456");
+    expect(tripColorHex("#123456", true)).toBe(liftHex("#123456", 0.35));
     expect(tripColorHex("#123456", false)).toBe("#123456");
   });
 });

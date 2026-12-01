@@ -6,6 +6,7 @@ import type { City } from "../../types";
 import { cityRank, OVERLAY_SOURCES, type overlayLayers } from "./overlays";
 import type { MapColors } from "./useMapColors";
 import { WATER_LABELS } from "./waterLabels";
+import { HI_SOURCES, HI_ZOOM } from "./detailTiles";
 import type { CityNames } from "../../shell/mapPrefs";
 import { isFilterActive, matchesFilter, modeStep, monthTraits, type ClimateFilter, type ClimateMode, type ClimateMonth } from "../../lib/climate";
 
@@ -38,24 +39,31 @@ const LABEL_TIERS: [number, number][] = [
   [2, 6],
 ];
 
-/** Meridians and parallels every 15 degrees, densified so they curve with the globe. */
+/** "30°N", "15°W", "0°", "180°": the graticule's degree ticks. */
+export function degreeLabel(deg: number, axis: "lat" | "lng"): string {
+  const a = Math.abs(deg);
+  if (a === 0 || (axis === "lng" && a === 180)) return `${a}°`;
+  return `${a}°${axis === "lat" ? (deg > 0 ? "N" : "S") : deg > 0 ? "E" : "W"}`;
+}
+
+/** Meridians and parallels every 15 degrees, densified so they curve with the globe; each carries its degree label. */
 export function graticule(step = 15): { lines: GeoJSON.FeatureCollection; equator: GeoJSON.FeatureCollection } {
   const features: GeoJSON.Feature[] = [];
-  const seg = (coords: [number, number][]): GeoJSON.Feature => ({
+  const seg = (coords: [number, number][], label = ""): GeoJSON.Feature => ({
     type: "Feature",
     geometry: { type: "LineString", coordinates: coords },
-    properties: {},
+    properties: label ? { label } : {},
   });
   for (let lng = -180; lng < 180; lng += step) {
     const c: [number, number][] = [];
     for (let lat = -80; lat <= 80; lat += 2) c.push([lng, lat]);
-    features.push(seg(c));
+    features.push(seg(c, degreeLabel(lng, "lng")));
   }
   for (let lat = -75; lat <= 75; lat += step) {
     if (lat === 0) continue;
     const c: [number, number][] = [];
     for (let lng = -180; lng <= 180; lng += 2) c.push([lng, lat]);
-    features.push(seg(c));
+    features.push(seg(c, degreeLabel(lat, "lat")));
   }
   const eq: [number, number][] = [];
   for (let lng = -180; lng <= 180; lng += 2) eq.push([lng, 0]);
@@ -63,8 +71,9 @@ export function graticule(step = 15): { lines: GeoJSON.FeatureCollection; equato
 }
 
 /**
- * `detailCoast`: the caller runs loadDetailCoast(), so the coast and water-lining hand over to
- * the full-detail outline at DETAIL_ZOOM. Without it the simplified outline is drawn at every zoom.
+ * `detailCoast`: the caller runs loadDetailCoast() and loadDetailTiles(), so the coast and
+ * water-lining hand over to the full 1:50m outline at DETAIL_ZOOM, and land, coast and borders to
+ * the 1:10m cells at HI_ZOOM. Without it the simplified 1:50m outline is drawn at every zoom.
  */
 export function buildStyle(
   colors: MapColors,
@@ -113,12 +122,32 @@ export function buildStyle(
       "text-font": ITALIC,
       "text-size": ["case", ["==", ["get", "rank"], 1], 16, 13],
       "text-letter-spacing": 0.2,
-      "text-max-width": 12,
+      // Wide enough that "Mediterranean Sea" keeps to one line.
+      "text-max-width": 20,
       "text-optional": true,
       "text-padding": 6,
       "symbol-sort-key": ["+", 1000, ["get", "rank"]],
     },
     paint: { "text-color": colors.labelWater },
+  };
+  // Degree ticks along the graticule: small mono, the faintest labels on the map.
+  const gratLabel: maplibregl.LayerSpecification = {
+    id: "graticule-labels",
+    type: "symbol",
+    source: "graticule",
+    minzoom: 2,
+    filter: ["has", "label"],
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 420,
+      "text-field": ["get", "label"],
+      "text-font": MONO,
+      "text-size": 9,
+      "text-letter-spacing": 0.06,
+      "text-optional": true,
+      "text-padding": 2,
+    },
+    paint: { "text-color": colors.labelCountry, "text-opacity": 0.7, "text-halo-color": colors.halo, "text-halo-width": 1 },
   };
   const countryLabel: maplibregl.LayerSpecification = {
     id: "country-labels",
@@ -146,13 +175,15 @@ export function buildStyle(
       "text-halo-blur": 0.2,
     },
   };
-  // Each coast layer comes in two: the simplified outline below DETAIL_ZOOM and the full-detail
-  // one from it (only when the caller loads it; see loadDetailCoast).
+  // Each coast layer comes in three: the simplified outline below DETAIL_ZOOM, the full 1:50m one
+  // from it, and the 1:10m cells from HI_ZOOM (only when the caller loads them; see
+  // loadDetailCoast and loadDetailTiles, which stops the 1:50m tier at HI_ZOOM once cells arrive).
   const split = (id: string, max: number | undefined, make: (id: string, source: string) => maplibregl.LayerSpecification) => {
     if (!detailCoast) return [{ ...make(id, "land-outline"), ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification];
     return [
       { ...make(id, "land-outline"), maxzoom: DETAIL_ZOOM } as maplibregl.LayerSpecification,
       { ...make(`${id}-hi`, "land-outline-hi"), minzoom: DETAIL_ZOOM, ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification,
+      { ...make(`${id}-10m`, HI_SOURCES.coast), minzoom: HI_ZOOM, ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification,
     ];
   };
   const waterline = (id: string, width: number, blur: number) =>
@@ -170,6 +201,36 @@ export function buildStyle(
     layout: { "line-join": "round" },
     paint: { "line-color": colors.coast, "line-width": 0.9 },
   }));
+  const borders = (id: string, source: string, minzoom?: number): maplibregl.LayerSpecification[] => [
+    {
+      id,
+      type: "line",
+      source,
+      ...(minzoom ? { minzoom } : {}),
+      filter: ["!=", ["get", "kind"], "disputed"],
+      layout: { "line-cap": "butt", "line-join": "round" },
+      paint: {
+        "line-color": colors.border,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 3, 0.8, 6, 1.2],
+        "line-dasharray": [3, 1.5, 0.6, 1.5],
+      },
+    },
+    {
+      // Disputed lines and lines of control: dotted and fainter, so they read as contested.
+      id: id.replace("borders", "borders-disputed"),
+      type: "line",
+      source,
+      ...(minzoom ? { minzoom } : {}),
+      filter: ["==", ["get", "kind"], "disputed"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": colors.border,
+        "line-opacity": 0.8,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 3, 0.9, 6, 1.3],
+        "line-dasharray": [0, 2.2],
+      },
+    },
+  ];
   const grat = graticule();
   const sources: maplibregl.StyleSpecification["sources"] = {
     countries: { type: "geojson", data: EMPTY },
@@ -177,7 +238,11 @@ export function buildStyle(
     equator: { type: "geojson", data: grat.equator },
     "city-labels": { type: "geojson", data: EMPTY },
     "land-outline": { type: "geojson", data: GEO.coast },
-    ...(detailCoast ? { "land-outline-hi": { type: "geojson", data: EMPTY } as maplibregl.SourceSpecification } : {}),
+    ...(detailCoast
+      ? Object.fromEntries(
+          ["land-outline-hi", HI_SOURCES.land, HI_SOURCES.coast, HI_SOURCES.borders].map((id) => [id, { type: "geojson", data: EMPTY } as maplibregl.SourceSpecification])
+        )
+      : {}),
     "boundary-lines": { type: "geojson", data: GEO.boundaries },
     "country-points": { type: "geojson", data: GEO.countryLabels },
     "water-labels": { type: "geojson", data: WATER_LABELS },
@@ -202,6 +267,18 @@ export function buildStyle(
           "fill-opacity": 1,
         },
       },
+      ...(detailCoast
+        ? [
+            {
+              // Cut into cells: no antialiasing, or the cell seams show as hairlines. The coast line covers the edge.
+              id: "land-hi",
+              type: "fill",
+              source: HI_SOURCES.land,
+              minzoom: HI_ZOOM,
+              paint: { "fill-color": ["to-color", ["coalesce", ["get", "tint"], colors.land]], "fill-antialias": false },
+            } as maplibregl.LayerSpecification,
+          ]
+        : []),
       { id: "graticule", type: "line", source: "graticule", paint: { "line-color": colors.grat, "line-width": 0.6 } },
       {
         id: "equator",
@@ -209,34 +286,11 @@ export function buildStyle(
         source: "equator",
         paint: { "line-color": colors.equator, "line-width": 0.9, "line-dasharray": [4, 3] },
       },
-      {
-        id: "borders",
-        type: "line",
-        source: "boundary-lines",
-        filter: ["!=", ["get", "kind"], "disputed"],
-        layout: { "line-cap": "butt", "line-join": "round" },
-        paint: {
-          "line-color": colors.border,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 3, 0.8, 6, 1.2],
-          "line-dasharray": [3, 1.5, 0.6, 1.5],
-        },
-      },
-      {
-        // Disputed lines and lines of control: dotted and fainter, so they read as contested.
-        id: "borders-disputed",
-        type: "line",
-        source: "boundary-lines",
-        filter: ["==", ["get", "kind"], "disputed"],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": colors.border,
-          "line-opacity": 0.8,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 3, 0.9, 6, 1.3],
-          "line-dasharray": [0, 2.2],
-        },
-      },
+      ...borders("borders", "boundary-lines"),
+      ...(detailCoast ? borders("borders-hi", HI_SOURCES.borders, HI_ZOOM) : []),
       ...coast,
       ...overlays.below,
+      gratLabel,
       waterLabel,
       countryLabel,
       ...labelLayers,
@@ -249,15 +303,16 @@ export function buildStyle(
 export function repaintBasemap(map: maplibregl.Map, colors: MapColors): void {
   if (!map.getLayer("water")) return;
   map.setPaintProperty("water", "background-color", colors.water);
-  map.setPaintProperty("land", "fill-color", ["to-color", ["coalesce", ["get", "tint"], colors.land]]);
-  map.setPaintProperty("graticule", "line-color", colors.grat);
-  map.setPaintProperty("equator", "line-color", colors.equator);
-  map.setPaintProperty("borders", "line-color", colors.border);
   const set = (id: string, prop: string, v: unknown) => {
     if (map.getLayer(id)) map.setPaintProperty(id, prop, v as never);
   };
-  set("borders-disputed", "line-color", colors.border);
-  for (const sfx of ["", "-hi"]) {
+  for (const id of ["land", "land-hi"]) set(id, "fill-color", ["to-color", ["coalesce", ["get", "tint"], colors.land]]);
+  map.setPaintProperty("graticule", "line-color", colors.grat);
+  map.setPaintProperty("equator", "line-color", colors.equator);
+  for (const id of ["borders", "borders-disputed", "borders-hi", "borders-disputed-hi"]) set(id, "line-color", colors.border);
+  set("graticule-labels", "text-color", colors.labelCountry);
+  set("graticule-labels", "text-halo-color", colors.halo);
+  for (const sfx of ["", "-hi", "-10m"]) {
     set(`waterline-outer${sfx}`, "line-color", colors.waterline);
     set(`waterline-inner${sfx}`, "line-color", colors.waterline);
     set(`coast${sfx}`, "line-color", colors.coast);

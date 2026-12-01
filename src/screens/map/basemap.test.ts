@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildStyle, loadDetailCoast } from "./basemap";
+import { buildStyle, degreeLabel, graticule, loadDetailCoast } from "./basemap";
 import { overlayLayers, overlayPaint, tripColorExpr } from "./overlays";
 import { TRIP_COLORS } from "../../lib/tripColors";
 import type { MapColors } from "./useMapColors";
@@ -29,6 +29,26 @@ describe("basemap style", () => {
     expect(layer("borders-disputed").filter).toEqual(["==", ["get", "kind"], "disputed"]);
     expect(layer("borders-disputed").paint["line-dasharray"]).not.toEqual(layer("borders").paint["line-dasharray"]);
     expect(ids.indexOf("borders-disputed")).toBeLessThan(ids.indexOf("coast"));
+  });
+
+  it("labels meridians and parallels in small mono, under every other label", () => {
+    const grat = style.layers.find((l) => l.id === "graticule-labels") as { layout: Record<string, unknown>; source: string };
+    expect(grat.source).toBe("graticule");
+    expect(grat.layout["symbol-placement"]).toBe("line");
+    expect(grat.layout["text-font"]).toEqual(["meridian-mono"]);
+    expect(ids.indexOf("graticule-labels")).toBeLessThan(ids.indexOf("ocean-labels"));
+    const labels = (graticule().lines.features as { properties: { label?: string } }[]).map((f) => f.properties.label);
+    expect(labels).toContain("30°N");
+    expect(labels).toContain("15°W");
+    expect(labels).toContain("180°");
+    expect(labels).toContain("0°");
+  });
+
+  it("writes degree labels the atlas way", () => {
+    expect(degreeLabel(-45, "lat")).toBe("45°S");
+    expect(degreeLabel(60, "lng")).toBe("60°E");
+    expect(degreeLabel(-180, "lng")).toBe("180°");
+    expect(degreeLabel(0, "lat")).toBe("0°");
   });
 
   it("sets water names in the italic stack", () => {
@@ -72,6 +92,26 @@ describe("detail coast", () => {
     const ids = style.layers.map((l) => l.id);
     expect(ids.indexOf("waterline-inner-hi")).toBeLessThan(ids.indexOf("land"));
     expect(ids.indexOf("borders-disputed")).toBeLessThan(ids.indexOf("coast-hi"));
+  });
+
+  it("adds the 1:10m tier from zoom 6: land, coast, water-lining and borders", () => {
+    const style = buildStyle(colors, overlayLayers(colors, null, 3, null), "english", { detailCoast: true });
+    expect(zoomOf(style, "land-hi")).toEqual({ min: 6, max: undefined, source: "countries-hi" });
+    expect(zoomOf(style, "coast-10m")).toEqual({ min: 6, max: undefined, source: "hi-coast" });
+    expect(zoomOf(style, "waterline-outer-10m")).toEqual({ min: 6, max: 7, source: "hi-coast" });
+    expect(zoomOf(style, "borders-hi")).toEqual({ min: 6, max: undefined, source: "hi-borders" });
+    expect(zoomOf(style, "borders-disputed-hi")).toEqual({ min: 6, max: undefined, source: "hi-borders" });
+    const ids = style.layers.map((l) => l.id);
+    expect(ids.indexOf("land")).toBeLessThan(ids.indexOf("land-hi"));
+    expect(ids.indexOf("land-hi")).toBeLessThan(ids.indexOf("borders-hi"));
+    expect(ids.indexOf("waterline-inner-10m")).toBeLessThan(ids.indexOf("land"));
+    expect(ids.indexOf("borders-disputed-hi")).toBeLessThan(ids.indexOf("coast-10m"));
+    for (const s of ["countries-hi", "hi-coast", "hi-borders"]) expect(style.sources[s]).toBeDefined();
+  });
+
+  it("leaves the 1:10m tier out without detailCoast", () => {
+    const ids = buildStyle(colors, overlayLayers(colors, null, 3, null)).layers.map((l) => l.id);
+    expect(ids.filter((id) => /-10m$|-hi$/.test(id))).toEqual([]);
   });
 
   function fakeMap(zoom: number) {

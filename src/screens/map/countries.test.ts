@@ -74,6 +74,28 @@ describe("companion geo files", () => {
     expect(points("coast-hi.json")).toBeGreaterThan(points("coast.json") * 2);
   });
 
+  it("tags the Kosovo–Serbia line disputed (ISO doesn't recognise it)", () => {
+    const near = (f: { geometry: { type: string } }, x: number, y: number) =>
+      JSON.stringify(f.geometry).includes(`[${x},${y}]`);
+    const kosovo = load("boundaries.json").features.filter((f) => near(f, 21.057, 43.092));
+    expect(kosovo.length).toBeGreaterThan(0);
+    for (const f of kosovo) expect(f.properties.kind).toBe("disputed");
+  });
+
+  it("1:10m cells: every indexed cell exists, with land named like countries.json", () => {
+    const index = JSON.parse(readFileSync(join(process.cwd(), "public/geo/hi/index.json"), "utf8")) as { cell: number; v: string; cells: string[] };
+    expect(index.cell).toBe(10);
+    expect(index.v).toMatch(/^[0-9a-f]{10}$/);
+    expect(index.cells.length).toBeGreaterThan(300);
+    const names = new Set(fc.features.map((f) => f.properties.name));
+    const cell = JSON.parse(readFileSync(join(process.cwd(), "public/geo/hi/0_4.json"), "utf8"));
+    expect(Object.keys(cell)).toEqual(["land", "coast", "borders"]);
+    const landNames = cell.land.features.map((f: { properties: { name: string } }) => f.properties.name);
+    expect(landNames).toContain("France");
+    expect(landNames.every((n: string) => names.has(n))).toBe(true);
+    expect(cell.coast.features.length).toBeGreaterThan(0);
+  });
+
   it("every label point has a name and a rank of 1-4", () => {
     for (const f of load("country-labels.json").features) {
       expect(f.geometry.type).toBe("Point");

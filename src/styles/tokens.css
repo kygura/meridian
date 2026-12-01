@@ -157,6 +157,7 @@
   --map-waterline: rgba(28,24,20,0.07);
   --map-label-country: #5c5340;
   --map-label-water: #3d4a56;
+  --trip-lift: 0%; /* off-palette trip colours: mix toward white (Night lifts them) */
   --trip-01: #b3261e;
   --trip-02: #0f766e;
   --trip-03: #6d28d9;
@@ -281,6 +282,7 @@ html[data-theme="dark"] {
   --map-waterline: rgba(238,242,248,0.06);
   --map-label-country: #9aa6bc;
   --map-label-water: #7f9bb8;
+  --trip-lift: 35%;
   --trip-01: #ff6b5e;
   --trip-02: #2dd4bf;
   --trip-03: #a78bfa;
@@ -404,6 +406,7 @@ html[data-theme="dark"] {
     --map-waterline: rgba(238,242,248,0.06);
     --map-label-country: #9aa6bc;
     --map-label-water: #7f9bb8;
+    --trip-lift: 35%;
     --trip-01: #ff6b5e;
     --trip-02: #2dd4bf;
     --trip-03: #a78bfa;
