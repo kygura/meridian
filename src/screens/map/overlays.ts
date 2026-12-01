@@ -2,7 +2,7 @@ import type maplibregl from "maplibre-gl";
 import { buildJourneyArcs } from "../../lib/journeyArcs";
 import { flightPath, greatCirclePoints, type FlightHub, type LngLat } from "../../lib/geo";
 import { MODE_LABEL, tripLegs } from "../../lib/legs";
-import { resolveTripColor } from "../../lib/tripColors";
+import { resolveTripColor, TRIP_COLORS } from "../../lib/tripColors";
 import type { Booking } from "../../lib/bookingApi";
 import type { City, Journey, LegMode, Trip } from "../../types";
 import { eventKindLabel, recurringWhen } from "../../lib/eventKinds";
@@ -422,6 +422,17 @@ export const PICK_LAYERS: [string, keyof OverlayData["pick"]][] = [
 
 const HOVER = "__none__";
 const isHover = (hover: string | null): maplibregl.ExpressionSpecification => ["==", ["get", "hid"], hover ?? HOVER];
+/**
+ * Theme colour of a trip. Features carry the stored light hex; mapping it here (paint, not
+ * data) means a theme switch only repaints. Unknown colours (custom hexes, year mixes) pass through.
+ */
+export function tripColorExpr(colors: MapColors): maplibregl.ExpressionSpecification {
+  if (!colors.trip?.length) return ["get", "color"];
+  const pairs = TRIP_COLORS.flatMap((hex, i) => (colors.trip[i] ? [hex, colors.trip[i]] : []));
+  if (!pairs.length) return ["get", "color"];
+  return ["match", ["get", "color"], ...pairs.map((v, i) => (i % 2 === 0 ? [v] : v)), ["get", "color"]] as unknown as maplibregl.ExpressionSpecification;
+}
+
 const z = (stops: [number, number | maplibregl.ExpressionSpecification][]): maplibregl.ExpressionSpecification =>
   ["interpolate", ["linear"], ["zoom"], ...stops.flat()] as maplibregl.ExpressionSpecification;
 
@@ -509,6 +520,7 @@ type Paint = Record<string, unknown>;
 /** Paint for every overlay layer. Re-applied on theme and hover changes. */
 export function overlayPaint(colors: MapColors, hover: string | null): Record<string, Paint> {
   const h = isHover(hover);
+  const trip = tripColorExpr(colors);
   const match: maplibregl.ExpressionSpecification = ["==", ["get", "hl"], 1];
   const miss: maplibregl.ExpressionSpecification = ["==", ["get", "hl"], 0];
   const coloured: maplibregl.ExpressionSpecification = [">=", ["get", "mv"], 0];
@@ -567,17 +579,17 @@ export function overlayPaint(colors: MapColors, hover: string | null): Record<st
       "line-width": ["case", h, 7, 5.4],
     },
     "ov-routes-solid": {
-      "line-color": ["get", "color"],
+      "line-color": trip,
       "line-opacity": ["case", ["get", "suggested"], 0.55, 1],
       "line-width": ["case", h, 4.2, 2.8],
     },
     "ov-routes-dashed": {
-      "line-color": ["get", "color"],
+      "line-color": trip,
       "line-opacity": ["case", ["get", "suggested"], 0.55, 1],
       "line-width": ["case", h, 4, 2.6],
     },
     "ov-routes-ground": {
-      "line-color": ["get", "color"],
+      "line-color": trip,
       "line-opacity": ["case", ["get", "suggested"], 0.55, 1],
       "line-width": ["case", h, 4.6, 3.4],
     },
@@ -588,7 +600,7 @@ export function overlayPaint(colors: MapColors, hover: string | null): Record<st
       "circle-stroke-width": 1.5,
     },
     "ov-nodes": {
-      "circle-color": ["get", "color"],
+      "circle-color": trip,
       "circle-radius": ["case", h, 6, 4.6],
       "circle-stroke-color": colors.paper,
       "circle-stroke-width": 2,

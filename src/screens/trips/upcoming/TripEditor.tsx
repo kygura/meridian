@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useMeridianStore } from "../../../store";
 import { navigate } from "../../../lib/router";
-import { TRIP_COLORS, resolveTripColor } from "../../../lib/tripColors";
+import { TRIP_COLORS, resolveTripColor, tripColorVar } from "../../../lib/tripColors";
 import {
   bookedLegCount,
   copyTripName,
@@ -350,7 +350,7 @@ function ColorPicker({ trip, labelledBy }: { trip: Trip; labelledBy: string }) {
             onClick={() => set(i)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
-            <span className="trips-ed-swatch-dot" style={{ background: c }} />
+            <span className="trips-ed-swatch-dot" style={{ background: tripColorVar(c) }} />
           </button>
         );
       })}

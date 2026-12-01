@@ -154,6 +154,7 @@ export function RotationMap({ stays, legs, hubs, currentId }: RotationMapProps) 
     map.setPaintProperty("water", "background-color", colors.water);
     map.setPaintProperty("land", "fill-color", colors.land);
     map.setPaintProperty("borders", "line-color", colors.border);
+    if (map.getLayer("borders-disputed")) map.setPaintProperty("borders-disputed", "line-color", colors.border);
     for (const id of ["rot-route-flight", "rot-route-ground"]) map.setPaintProperty(id, "line-color", colors.accent);
     map.setPaintProperty("rot-route-casing", "line-color", colors.paper);
     map.setPaintProperty("rot-stops", "circle-color", ["case", ["get", "current"], colors.accent, colors.dot]);

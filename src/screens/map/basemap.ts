@@ -5,6 +5,7 @@ import type { RegionSeason } from "../../lib/seasonalityApi";
 import type { City } from "../../types";
 import { cityRank, OVERLAY_SOURCES, type overlayLayers } from "./overlays";
 import type { MapColors } from "./useMapColors";
+import { WATER_LABELS } from "./waterLabels";
 import type { CityNames } from "../../shell/mapPrefs";
 import { isFilterActive, matchesFilter, modeStep, monthTraits, type ClimateFilter, type ClimateMode, type ClimateMonth } from "../../lib/climate";
 
@@ -19,6 +20,13 @@ type OverlayLayers = ReturnType<typeof overlayLayers>;
 // public/fonts. MapLibre needs an absolute URL; the fonts ship with the frontend.
 const GLYPHS = `${typeof window === "undefined" ? "" : window.location.origin}/fonts/{fontstack}/{range}.pbf`;
 const SERIF = ["meridian-serif"];
+const MONO = ["meridian-mono"];
+/** Ocean and sea names: Instrument Serif Italic, the atlas convention for water. */
+const ITALIC = ["meridian-serif-italic"];
+const ORIGIN = typeof window === "undefined" ? "" : window.location.origin;
+// Line and point sets built by scripts (coast, land boundaries, country names). A failed
+// load leaves that source empty: the layers draw nothing and the rest of the map works.
+const GEO = { coast: `${ORIGIN}/geo/coast.json`, boundaries: `${ORIGIN}/geo/boundaries.json`, countryLabels: `${ORIGIN}/geo/country-labels.json` };
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
 /** Label tiers: rank -> minimum zoom. Rank 3 cities never get a label. */
@@ -81,12 +89,70 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
       "text-halo-blur": 0.2,
     },
   }));
+  // Names sit under city labels: sort after them (cities use -population, <= 0) and may drop out.
+  const waterLabel: maplibregl.LayerSpecification = {
+    id: "ocean-labels",
+    type: "symbol",
+    source: "water-labels",
+    maxzoom: 6,
+    // Oceans always; open seas from zoom 1.5; small seas from 3, when there is water around them.
+    filter: ["<=", ["get", "rank"], ["step", ["zoom"], 1, 1.5, 2, 3, 3]],
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": ITALIC,
+      "text-size": ["case", ["==", ["get", "rank"], 1], 16, 13],
+      "text-letter-spacing": 0.2,
+      "text-max-width": 12,
+      "text-optional": true,
+      "text-padding": 6,
+      "symbol-sort-key": ["+", 1000, ["get", "rank"]],
+    },
+    paint: { "text-color": colors.labelWater },
+  };
+  const countryLabel: maplibregl.LayerSpecification = {
+    id: "country-labels",
+    type: "symbol",
+    source: "country-points",
+    minzoom: 1.5,
+    maxzoom: 6,
+    // Biggest countries first, smaller ranks as you zoom in.
+    filter: ["<=", ["get", "rank"], ["step", ["zoom"], 1, 2.5, 2, 3.5, 3, 4.5, 4]],
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": MONO,
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.15,
+      "text-size": ["match", ["get", "rank"], 1, 12, 2, 11, 10],
+      "text-max-width": 8,
+      "text-optional": true,
+      "text-padding": 4,
+      "symbol-sort-key": ["+", 1000, ["get", "rank"]],
+    },
+    paint: {
+      "text-color": colors.labelCountry,
+      "text-halo-color": colors.halo,
+      "text-halo-width": 1,
+      "text-halo-blur": 0.2,
+    },
+  };
+  const waterline = (id: string, width: number, blur: number): maplibregl.LayerSpecification => ({
+    id,
+    type: "line",
+    source: "land-outline",
+    maxzoom: 7,
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": colors.waterline, "line-width": width, "line-blur": blur },
+  });
   const grat = graticule();
   const sources: maplibregl.StyleSpecification["sources"] = {
     countries: { type: "geojson", data: EMPTY },
     graticule: { type: "geojson", data: grat.lines },
     equator: { type: "geojson", data: grat.equator },
     "city-labels": { type: "geojson", data: EMPTY },
+    "land-outline": { type: "geojson", data: GEO.coast },
+    "boundary-lines": { type: "geojson", data: GEO.boundaries },
+    "country-points": { type: "geojson", data: GEO.countryLabels },
+    "water-labels": { type: "geojson", data: WATER_LABELS },
   };
   for (const id of OVERLAY_SOURCES) sources[id] = { type: "geojson", data: EMPTY };
 
@@ -97,6 +163,8 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
     sources,
     layers: [
       { id: "water", type: "background", paint: { "background-color": colors.water } },
+      waterline("waterline-outer", 6, 2),
+      waterline("waterline-inner", 2.5, 0),
       {
         id: "land",
         type: "fill",
@@ -116,10 +184,33 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
       {
         id: "borders",
         type: "line",
-        source: "countries",
-        paint: { "line-color": colors.border, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 3, 0.8, 6, 1.2] },
+        source: "boundary-lines",
+        filter: ["!=", ["get", "kind"], "disputed"],
+        layout: { "line-cap": "butt", "line-join": "round" },
+        paint: {
+          "line-color": colors.border,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 3, 0.8, 6, 1.2],
+          "line-dasharray": [3, 1.5, 0.6, 1.5],
+        },
       },
+      {
+        // Disputed lines and lines of control: dotted and fainter, so they read as contested.
+        id: "borders-disputed",
+        type: "line",
+        source: "boundary-lines",
+        filter: ["==", ["get", "kind"], "disputed"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": colors.border,
+          "line-opacity": 0.8,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 3, 0.9, 6, 1.3],
+          "line-dasharray": [0, 2.2],
+        },
+      },
+      { id: "coast", type: "line", source: "land-outline", paint: { "line-color": colors.coast, "line-width": 0.9 } },
       ...overlays.below,
+      waterLabel,
+      countryLabel,
       ...labelLayers,
       ...overlays.above,
     ],
@@ -134,6 +225,16 @@ export function repaintBasemap(map: maplibregl.Map, colors: MapColors): void {
   map.setPaintProperty("graticule", "line-color", colors.grat);
   map.setPaintProperty("equator", "line-color", colors.equator);
   map.setPaintProperty("borders", "line-color", colors.border);
+  const set = (id: string, prop: string, v: unknown) => {
+    if (map.getLayer(id)) map.setPaintProperty(id, prop, v as never);
+  };
+  set("borders-disputed", "line-color", colors.border);
+  set("waterline-outer", "line-color", colors.waterline);
+  set("waterline-inner", "line-color", colors.waterline);
+  set("coast", "line-color", colors.coast);
+  set("ocean-labels", "text-color", colors.labelWater);
+  set("country-labels", "text-color", colors.labelCountry);
+  set("country-labels", "text-halo-color", colors.halo);
   for (const [rank] of LABEL_TIERS) {
     const id = `city-labels-${rank}`;
     if (!map.getLayer(id)) continue;

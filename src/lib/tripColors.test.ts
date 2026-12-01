@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { TRIP_COLORS, randomTripColor, resolveTripColor } from "./tripColors";
+import {
+  TRIP_COLORS,
+  TRIP_COLORS_NIGHT,
+  randomTripColor,
+  resolveTripColor,
+  tripColorHex,
+  tripColorIndex,
+  tripColorVar,
+} from "./tripColors";
 
 describe("tripColors", () => {
   it("has at least 12 distinct colors", () => {
@@ -19,5 +27,33 @@ describe("tripColors", () => {
     expect(resolveTripColor("b")).toBe("#0f766e");
     expect(resolveTripColor("c")).toBe("#6d28d9");
     expect(resolveTripColor("#123456")).toBe("#123456");
+  });
+
+  it("night palette parallels the light palette", () => {
+    expect(TRIP_COLORS_NIGHT).toHaveLength(TRIP_COLORS.length);
+    expect(new Set(TRIP_COLORS_NIGHT).size).toBe(TRIP_COLORS_NIGHT.length);
+  });
+  it("tripColorIndex resolves legacy and flags off-palette", () => {
+    expect(tripColorIndex("#b3261e")).toBe(0);
+    expect(tripColorIndex("a")).toBe(0);
+    expect(tripColorIndex("c")).toBe(2);
+    expect(tripColorIndex("#5b21b6")).toBe(11);
+    expect(tripColorIndex("#123456")).toBe(-1);
+  });
+  it("tripColorVar gives 2-digit token vars for palette colours", () => {
+    expect(tripColorVar("#b3261e")).toBe("var(--trip-01)");
+    expect(tripColorVar("a")).toBe("var(--trip-01)");
+    expect(tripColorVar("b")).toBe("var(--trip-02)");
+    expect(tripColorVar("#5b21b6")).toBe("var(--trip-12)");
+  });
+  it("tripColorVar returns the hex for off-palette colours", () => {
+    expect(tripColorVar("#123456")).toBe("#123456");
+  });
+  it("tripColorHex picks the theme hex", () => {
+    expect(tripColorHex("a", false)).toBe("#b3261e");
+    expect(tripColorHex("a", true)).toBe("#ff6b5e");
+    expect(tripColorHex("#0f766e", true)).toBe("#2dd4bf");
+    expect(tripColorHex("#123456", true)).toBe("#123456");
+    expect(tripColorHex("#123456", false)).toBe("#123456");
   });
 });

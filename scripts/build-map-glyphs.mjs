@@ -1,8 +1,18 @@
 // Builds the map's label glyphs (MapLibre SDF .pbf ranges) from the app's own fonts,
-// so city names on the globe use the same type as the rest of Meridian.
+// so labels on the globe use the same type as the rest of Meridian.
 //
 // Output: public/fonts/<stack>/<start>-<end>.pbf, served at /fonts/... by Vite and Vercel.
-// Only ranges that city names need are written: English names (data/worldcities.csv) and
+// Three stacks:
+//   meridian-serif  city names (the default build).
+//   meridian-mono   country names, ocean names and graticule degree labels. JetBrains Mono
+//                   Medium, ranges 0-255 and 256-511 only (Basic Latin, Latin-1, Latin
+//                   Extended-A), no fallbacks.
+//   meridian-serif-italic  ocean and sea names ("Atlantic Ocean", "Bay of Bengal"). Instrument
+//                   Serif Italic, ranges 0-255 and 256-511 only, no fallbacks.
+// STACK=serif|mono|italic picks one; with STACK unset only meridian-serif is built, so the
+// serif output is unchanged. Each stack's directory is wiped and rewritten when it is built.
+//
+// meridian-serif: only ranges that city names need are written: English names (data/worldcities.csv) and
 // native names (data/native-names.json), plus Basic Latin and, when Arabic appears, the
 // Arabic presentation forms the RTL plugin shapes into. Chinese, Japanese and Korean are
 // left out: MapLibre draws those with the device's fonts (localIdeographFontFamily).
@@ -12,9 +22,15 @@
 //
 // One-off tool; its dependencies aren't part of the app:
 //   mkdir -p /tmp/glyph-tools && cd /tmp/glyph-tools && npm i fontnik@0.7.7 @mapbox/glyph-pbf-composite@0.0.3
-//   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs node scripts/build-map-glyphs.mjs
+//   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs node scripts/build-map-glyphs.mjs            # serif
+//   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs STACK=mono node scripts/build-map-glyphs.mjs  # mono
+//   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs STACK=italic node scripts/build-map-glyphs.mjs  # serif italic
 //
 // FONTS_DIR holds the .ttf files named below, from github.com/google/fonts (SIL OFL 1.1).
+// fontnik can't use a variable font's other weights, so JetBrainsMono-Medium.ttf is a static
+// wght=500 instance of ofl/jetbrainsmono/JetBrainsMono[wght].ttf, made with fonttools:
+//   pip install fonttools && fonttools varLib.instancer "JetBrainsMono[wght].ttf" wght=500 -o JetBrainsMono-Medium.ttf
+// InstrumentSerif-Italic.ttf is ofl/instrumentserif/InstrumentSerif-Italic.ttf as is.
 
 import { createRequire } from "module";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
@@ -42,7 +58,21 @@ const STACKS = {
     "NotoSerifArmenian[wdth,wght].ttf",
     "NotoSerifEthiopic[wdth,wght].ttf",
   ],
+  "meridian-mono": ["JetBrainsMono-Medium.ttf"],
+  "meridian-serif-italic": ["InstrumentSerif-Italic.ttf"],
 };
+
+/** Ranges (start code points) each stack gets. Stacks not listed use the city-name ranges below. */
+const FIXED_RANGES = { "meridian-mono": [0, 256], "meridian-serif-italic": [0, 256] };
+
+/** STACK value → stack name, for the ones that aren't just `meridian-<STACK>`. */
+const STACK_NAMES = { italic: "meridian-serif-italic" };
+
+const only = process.env.STACK ? (STACK_NAMES[process.env.STACK] ?? `meridian-${process.env.STACK}`) : "meridian-serif";
+if (!STACKS[only]) {
+  console.error(`Unknown STACK "${process.env.STACK}"; use serif, mono or italic.`);
+  process.exit(1);
+}
 
 // Ranges the labels can need: every character in a city name, plus Basic Latin and Latin-1.
 const english = readFileSync(join(root, "data/worldcities.csv"), "utf8")
@@ -64,14 +94,16 @@ const range = (font, start) =>
 
 const outRoot = join(root, "public/fonts");
 for (const [stack, files] of Object.entries(STACKS)) {
+  if (stack !== only) continue;
+  const stackStarts = FIXED_RANGES[stack] ?? [...starts].sort((a, b) => a - b);
   const fonts = files.map((f) => readFileSync(join(fontsDir, f)));
   const dir = join(outRoot, stack);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  for (const start of [...starts].sort((a, b) => a - b)) {
+  for (const start of stackStarts) {
     // combine() keeps the first font's glyph when both have one, so the fallback only fills gaps.
     const pbfs = await Promise.all(fonts.map((f) => range(f, start)));
     writeFileSync(join(dir, `${start}-${start + 255}.pbf`), combine(pbfs, stack));
   }
-  console.log(`${stack}: ${starts.size} ranges`);
+  console.log(`${stack}: ${stackStarts.length} ranges`);
 }
