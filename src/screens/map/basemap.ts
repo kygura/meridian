@@ -26,8 +26,10 @@ const ITALIC = ["meridian-serif-italic"];
 const ORIGIN = typeof window === "undefined" ? "" : window.location.origin;
 // Line and point sets built by scripts (coast, land boundaries, country names). A failed
 // load leaves that source empty: the layers draw nothing and the rest of the map works.
-const GEO = { coast: `${ORIGIN}/geo/coast.json`, boundaries: `${ORIGIN}/geo/boundaries.json`, countryLabels: `${ORIGIN}/geo/country-labels.json` };
+const GEO = { coast: `${ORIGIN}/geo/coast.json`, coastDetail: `${ORIGIN}/geo/coast-hi.json`, boundaries: `${ORIGIN}/geo/boundaries.json`, countryLabels: `${ORIGIN}/geo/country-labels.json` };
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+/** From this zoom the coast and water-lining switch to the full-detail outline. */
+const DETAIL_ZOOM = 4;
 
 /** Label tiers: rank -> minimum zoom. Rank 3 cities never get a label. */
 const LABEL_TIERS: [number, number][] = [
@@ -60,7 +62,16 @@ export function graticule(step = 15): { lines: GeoJSON.FeatureCollection; equato
   return { lines: { type: "FeatureCollection", features }, equator: { type: "FeatureCollection", features: [seg(eq)] } };
 }
 
-export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: CityNames = "english"): maplibregl.StyleSpecification {
+/**
+ * `detailCoast`: the caller runs loadDetailCoast(), so the coast and water-lining hand over to
+ * the full-detail outline at DETAIL_ZOOM. Without it the simplified outline is drawn at every zoom.
+ */
+export function buildStyle(
+  colors: MapColors,
+  overlays: OverlayLayers,
+  names: CityNames = "english",
+  { detailCoast = false }: { detailCoast?: boolean } = {}
+): maplibregl.StyleSpecification {
   const labelLayers: maplibregl.LayerSpecification[] = LABEL_TIERS.map(([rank, minzoom]) => ({
     id: `city-labels-${rank}`,
     type: "symbol",
@@ -135,14 +146,30 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
       "text-halo-blur": 0.2,
     },
   };
-  const waterline = (id: string, width: number, blur: number): maplibregl.LayerSpecification => ({
-    id,
+  // Each coast layer comes in two: the simplified outline below DETAIL_ZOOM and the full-detail
+  // one from it (only when the caller loads it; see loadDetailCoast).
+  const split = (id: string, max: number | undefined, make: (id: string, source: string) => maplibregl.LayerSpecification) => {
+    if (!detailCoast) return [{ ...make(id, "land-outline"), ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification];
+    return [
+      { ...make(id, "land-outline"), maxzoom: DETAIL_ZOOM } as maplibregl.LayerSpecification,
+      { ...make(`${id}-hi`, "land-outline-hi"), minzoom: DETAIL_ZOOM, ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification,
+    ];
+  };
+  const waterline = (id: string, width: number, blur: number) =>
+    split(id, 7, (lid, source) => ({
+      id: lid,
+      type: "line",
+      source,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": colors.waterline, "line-width": width, "line-blur": blur },
+    }));
+  const coast = split("coast", undefined, (lid, source) => ({
+    id: lid,
     type: "line",
-    source: "land-outline",
-    maxzoom: 7,
-    layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": colors.waterline, "line-width": width, "line-blur": blur },
-  });
+    source,
+    layout: { "line-join": "round" },
+    paint: { "line-color": colors.coast, "line-width": 0.9 },
+  }));
   const grat = graticule();
   const sources: maplibregl.StyleSpecification["sources"] = {
     countries: { type: "geojson", data: EMPTY },
@@ -150,6 +177,7 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
     equator: { type: "geojson", data: grat.equator },
     "city-labels": { type: "geojson", data: EMPTY },
     "land-outline": { type: "geojson", data: GEO.coast },
+    ...(detailCoast ? { "land-outline-hi": { type: "geojson", data: EMPTY } as maplibregl.SourceSpecification } : {}),
     "boundary-lines": { type: "geojson", data: GEO.boundaries },
     "country-points": { type: "geojson", data: GEO.countryLabels },
     "water-labels": { type: "geojson", data: WATER_LABELS },
@@ -163,8 +191,8 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
     sources,
     layers: [
       { id: "water", type: "background", paint: { "background-color": colors.water } },
-      waterline("waterline-outer", 6, 2),
-      waterline("waterline-inner", 2.5, 0),
+      ...waterline("waterline-outer", 6, 2),
+      ...waterline("waterline-inner", 2.5, 0),
       {
         id: "land",
         type: "fill",
@@ -207,7 +235,7 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
           "line-dasharray": [0, 2.2],
         },
       },
-      { id: "coast", type: "line", source: "land-outline", paint: { "line-color": colors.coast, "line-width": 0.9 } },
+      ...coast,
       ...overlays.below,
       waterLabel,
       countryLabel,
@@ -229,9 +257,11 @@ export function repaintBasemap(map: maplibregl.Map, colors: MapColors): void {
     if (map.getLayer(id)) map.setPaintProperty(id, prop, v as never);
   };
   set("borders-disputed", "line-color", colors.border);
-  set("waterline-outer", "line-color", colors.waterline);
-  set("waterline-inner", "line-color", colors.waterline);
-  set("coast", "line-color", colors.coast);
+  for (const sfx of ["", "-hi"]) {
+    set(`waterline-outer${sfx}`, "line-color", colors.waterline);
+    set(`waterline-inner${sfx}`, "line-color", colors.waterline);
+    set(`coast${sfx}`, "line-color", colors.coast);
+  }
   set("ocean-labels", "text-color", colors.labelWater);
   set("country-labels", "text-color", colors.labelCountry);
   set("country-labels", "text-halo-color", colors.halo);
@@ -358,3 +388,28 @@ export const MONTH_NAMES = [
   "December",
 ];
 export const MONTH_SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
+
+/**
+ * Fetch the full-detail coast the first time the map nears DETAIL_ZOOM, so the globe view never
+ * pays for it. If it can't be fetched, the simplified outline fills in. For a style built with
+ * `detailCoast: true`; returns a function that stops listening.
+ */
+export function loadDetailCoast(map: maplibregl.Map, fetchFn: typeof fetch = fetch): () => void {
+  let started = false;
+  const apply = (data: GeoJSON.FeatureCollection | string) => {
+    const src = map.getSource("land-outline-hi") as maplibregl.GeoJSONSource | undefined;
+    src?.setData(data);
+  };
+  const check = () => {
+    if (started || map.getZoom() < DETAIL_ZOOM - 0.5) return;
+    started = true;
+    map.off("zoom", check);
+    fetchFn(GEO.coastDetail)
+      .then((r) => (r.ok ? (r.json() as Promise<GeoJSON.FeatureCollection>) : Promise.reject(new Error(String(r.status)))))
+      .then(apply, () => apply(GEO.coast));
+  };
+  map.on("zoom", check);
+  if (map.loaded()) check();
+  else map.once("load", check);
+  return () => map.off("zoom", check);
+}

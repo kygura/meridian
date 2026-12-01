@@ -10,7 +10,7 @@ import { Button, Fab, IconButton, Spinner, useIsDesktop, useJournalToken } from 
 import { IconMinus, IconPlus, IconRefresh } from "../../ui/icons";
 import { useMapPrefs } from "../../shell/mapPrefs";
 import { loadCountries, type CountryCollection } from "./countries";
-import { buildStyle, CITY_LABEL_LAYERS, labelFeatures, labelText, repaintBasemap, tintCountries } from "./basemap";
+import { buildStyle, CITY_LABEL_LAYERS, labelFeatures, labelText, loadDetailCoast, repaintBasemap, tintCountries } from "./basemap";
 
 // Arabic and Hebrew native names need letter joining and right-to-left order, which
 // MapLibre gets from this plugin (self-hosted in public/vendor, BSD-2-Clause). Lazy:
@@ -123,7 +123,8 @@ export default function MapScreen({ active }: MapScreenProps) {
       style: buildStyle(
         colors,
         overlayLayers(colors, null, maxRankAt(startZoom), null, useMapPrefs.getState().onlyMatches),
-        useMapPrefs.getState().cityNames
+        useMapPrefs.getState().cityNames,
+        { detailCoast: true }
       ),
       localIdeographFontFamily: CJK_FONTS,
       center: START_CENTER,
@@ -152,12 +153,14 @@ export default function MapScreen({ active }: MapScreenProps) {
       });
     });
     map.on("load", () => setLoaded(true));
+    const stopDetailCoast = loadDetailCoast(map);
     map.on("movestart", () => setTip(null));
 
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(el);
     return () => {
       ro.disconnect();
+      stopDetailCoast();
       if (zoomRaf) cancelAnimationFrame(zoomRaf);
       map.remove();
       mapRef.current = null;
