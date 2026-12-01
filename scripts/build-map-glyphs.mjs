@@ -2,12 +2,14 @@
 // so labels on the globe use the same type as the rest of Meridian.
 //
 // Output: public/fonts/<stack>/<start>-<end>.pbf, served at /fonts/... by Vite and Vercel.
-// Two stacks:
+// Three stacks:
 //   meridian-serif  city names (the default build).
 //   meridian-mono   country names, ocean names and graticule degree labels. JetBrains Mono
 //                   Medium, ranges 0-255 and 256-511 only (Basic Latin, Latin-1, Latin
 //                   Extended-A), no fallbacks.
-// STACK=serif|mono picks one; with STACK unset only meridian-serif is built, so the
+//   meridian-serif-italic  ocean and sea names ("Atlantic Ocean", "Bay of Bengal"). Instrument
+//                   Serif Italic, ranges 0-255 and 256-511 only, no fallbacks.
+// STACK=serif|mono|italic picks one; with STACK unset only meridian-serif is built, so the
 // serif output is unchanged. Each stack's directory is wiped and rewritten when it is built.
 //
 // meridian-serif: only ranges that city names need are written: English names (data/worldcities.csv) and
@@ -22,11 +24,13 @@
 //   mkdir -p /tmp/glyph-tools && cd /tmp/glyph-tools && npm i fontnik@0.7.7 @mapbox/glyph-pbf-composite@0.0.3
 //   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs node scripts/build-map-glyphs.mjs            # serif
 //   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs STACK=mono node scripts/build-map-glyphs.mjs  # mono
+//   GLYPH_TOOLS=/tmp/glyph-tools FONTS_DIR=/path/to/ttfs STACK=italic node scripts/build-map-glyphs.mjs  # serif italic
 //
 // FONTS_DIR holds the .ttf files named below, from github.com/google/fonts (SIL OFL 1.1).
 // fontnik can't use a variable font's other weights, so JetBrainsMono-Medium.ttf is a static
 // wght=500 instance of ofl/jetbrainsmono/JetBrainsMono[wght].ttf, made with fonttools:
 //   pip install fonttools && fonttools varLib.instancer "JetBrainsMono[wght].ttf" wght=500 -o JetBrainsMono-Medium.ttf
+// InstrumentSerif-Italic.ttf is ofl/instrumentserif/InstrumentSerif-Italic.ttf as is.
 
 import { createRequire } from "module";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
@@ -55,14 +59,18 @@ const STACKS = {
     "NotoSerifEthiopic[wdth,wght].ttf",
   ],
   "meridian-mono": ["JetBrainsMono-Medium.ttf"],
+  "meridian-serif-italic": ["InstrumentSerif-Italic.ttf"],
 };
 
 /** Ranges (start code points) each stack gets. Stacks not listed use the city-name ranges below. */
-const FIXED_RANGES = { "meridian-mono": [0, 256] };
+const FIXED_RANGES = { "meridian-mono": [0, 256], "meridian-serif-italic": [0, 256] };
 
-const only = process.env.STACK ? `meridian-${process.env.STACK}` : "meridian-serif";
+/** STACK value → stack name, for the ones that aren't just `meridian-<STACK>`. */
+const STACK_NAMES = { italic: "meridian-serif-italic" };
+
+const only = process.env.STACK ? (STACK_NAMES[process.env.STACK] ?? `meridian-${process.env.STACK}`) : "meridian-serif";
 if (!STACKS[only]) {
-  console.error(`Unknown STACK "${process.env.STACK}"; use serif or mono.`);
+  console.error(`Unknown STACK "${process.env.STACK}"; use serif, mono or italic.`);
   process.exit(1);
 }
 

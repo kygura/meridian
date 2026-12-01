@@ -21,6 +21,8 @@ type OverlayLayers = ReturnType<typeof overlayLayers>;
 const GLYPHS = `${typeof window === "undefined" ? "" : window.location.origin}/fonts/{fontstack}/{range}.pbf`;
 const SERIF = ["meridian-serif"];
 const MONO = ["meridian-mono"];
+/** Ocean and sea names: Instrument Serif Italic, the atlas convention for water. */
+const ITALIC = ["meridian-serif-italic"];
 const ORIGIN = typeof window === "undefined" ? "" : window.location.origin;
 // Line and point sets built by scripts (coast, land boundaries, country names). A failed
 // load leaves that source empty: the layers draw nothing and the rest of the map works.
@@ -92,14 +94,15 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
     id: "ocean-labels",
     type: "symbol",
     source: "water-labels",
-    maxzoom: 4,
-    filter: ["any", ["==", ["get", "rank"], 1], ["all", ["==", ["get", "rank"], 2], [">=", ["zoom"], 1.5]]],
+    maxzoom: 6,
+    // Oceans always; open seas from zoom 1.5; small seas from 3, when there is water around them.
+    filter: ["<=", ["get", "rank"], ["step", ["zoom"], 1, 1.5, 2, 3, 3]],
     layout: {
       "text-field": ["get", "name"],
-      "text-font": SERIF,
+      "text-font": ITALIC,
       "text-size": ["case", ["==", ["get", "rank"], 1], 16, 13],
       "text-letter-spacing": 0.2,
-      "text-max-width": 8,
+      "text-max-width": 12,
       "text-optional": true,
       "text-padding": 6,
       "symbol-sort-key": ["+", 1000, ["get", "rank"]],
@@ -182,11 +185,26 @@ export function buildStyle(colors: MapColors, overlays: OverlayLayers, names: Ci
         id: "borders",
         type: "line",
         source: "boundary-lines",
+        filter: ["!=", ["get", "kind"], "disputed"],
         layout: { "line-cap": "butt", "line-join": "round" },
         paint: {
           "line-color": colors.border,
           "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 3, 0.8, 6, 1.2],
           "line-dasharray": [3, 1.5, 0.6, 1.5],
+        },
+      },
+      {
+        // Disputed lines and lines of control: dotted and fainter, so they read as contested.
+        id: "borders-disputed",
+        type: "line",
+        source: "boundary-lines",
+        filter: ["==", ["get", "kind"], "disputed"],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": colors.border,
+          "line-opacity": 0.8,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 3, 0.9, 6, 1.3],
+          "line-dasharray": [0, 2.2],
         },
       },
       { id: "coast", type: "line", source: "land-outline", paint: { "line-color": colors.coast, "line-width": 0.9 } },
@@ -210,6 +228,7 @@ export function repaintBasemap(map: maplibregl.Map, colors: MapColors): void {
   const set = (id: string, prop: string, v: unknown) => {
     if (map.getLayer(id)) map.setPaintProperty(id, prop, v as never);
   };
+  set("borders-disputed", "line-color", colors.border);
   set("waterline-outer", "line-color", colors.waterline);
   set("waterline-inner", "line-color", colors.waterline);
   set("coast", "line-color", colors.coast);

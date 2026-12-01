@@ -23,6 +23,19 @@ describe("basemap style", () => {
     expect(at("city-labels-2")).toBeLessThan(at("ov-routes-solid"));
   });
 
+  it("draws disputed boundaries in their own dotted layer, and only there", () => {
+    const layer = (id: string) => style.layers.find((l) => l.id === id) as { filter: unknown; paint: Record<string, unknown> };
+    expect(layer("borders").filter).toEqual(["!=", ["get", "kind"], "disputed"]);
+    expect(layer("borders-disputed").filter).toEqual(["==", ["get", "kind"], "disputed"]);
+    expect(layer("borders-disputed").paint["line-dasharray"]).not.toEqual(layer("borders").paint["line-dasharray"]);
+    expect(ids.indexOf("borders-disputed")).toBeLessThan(ids.indexOf("coast"));
+  });
+
+  it("sets water names in the italic stack", () => {
+    const water = style.layers.find((l) => l.id === "ocean-labels") as { layout: Record<string, unknown> };
+    expect(water.layout["text-font"]).toEqual(["meridian-serif-italic"]);
+  });
+
   it("declares the geo sources", () => {
     for (const s of ["land-outline", "boundary-lines", "country-points", "water-labels"]) expect(style.sources[s]).toBeDefined();
   });
