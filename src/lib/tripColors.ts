@@ -32,3 +32,36 @@ export function randomTripColor(used: string[]): string {
   const pool = free.length > 0 ? free : TRIP_COLORS;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/** Night-theme counterparts of TRIP_COLORS, same order (mirrors --trip-01..12 in dark). */
+export const TRIP_COLORS_NIGHT: string[] = [
+  "#ff6b5e",
+  "#2dd4bf",
+  "#a78bfa",
+  "#f59e0b",
+  "#7aa2ff",
+  "#f472b6",
+  "#a3c34a",
+  "#38bdf8",
+  "#e8875a",
+  "#e0b23c",
+  "#5fbf73",
+  "#9d8cff",
+];
+
+/** Index into TRIP_COLORS after legacy resolve, or -1 for off-palette colours. */
+export function tripColorIndex(color: string): number {
+  return TRIP_COLORS.indexOf(resolveTripColor(color));
+}
+
+/** CSS value for DOM use: var(--trip-NN) for palette colours (follows theme), else the resolved hex. */
+export function tripColorVar(color: string): string {
+  const i = tripColorIndex(color);
+  return i < 0 ? resolveTripColor(color) : `var(--trip-${String(i + 1).padStart(2, "0")})`;
+}
+
+/** Theme-specific hex for palette colours, else the resolved hex. */
+export function tripColorHex(color: string, dark: boolean): string {
+  const i = tripColorIndex(color);
+  return i < 0 ? resolveTripColor(color) : (dark ? TRIP_COLORS_NIGHT : TRIP_COLORS)[i];
+}

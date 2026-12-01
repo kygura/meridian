@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Badge, type BadgeTone } from "../../../ui";
 import { useMeridianStore } from "../../../store";
-import { resolveTripColor } from "../../../lib/tripColors";
+import { tripColorVar } from "../../../lib/tripColors";
 import { hubsFromCities, landmassFromCities, STATUS_LABEL } from "../../../lib/tripPlan";
 import type { Trip } from "../../../types";
 
@@ -16,7 +16,7 @@ export function TripDot({ color, size = "md" }: { color: string; size?: "sm" | "
   return (
     <span
       className={`trips-up-dot trips-up-dot--${size}`}
-      style={{ background: resolveTripColor(color) }}
+      style={{ background: tripColorVar(color) }}
       aria-hidden="true"
     />
   );

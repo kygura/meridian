@@ -4,7 +4,7 @@ import { useMeridianStore } from "../../store";
 import { openAsk } from "../../shell/uiStore";
 import { navigate, hrefFor } from "../../lib/router";
 import { displayCountry } from "../../lib/countryNames";
-import { resolveTripColor } from "../../lib/tripColors";
+import { tripColorVar } from "../../lib/tripColors";
 import { bestWindow } from "../../lib/seasonality";
 import { stopNights } from "../../lib/journal";
 import { refreshJourneys } from "../../lib/journalApi";
@@ -195,7 +195,7 @@ function AddToTrip({ city }: { city: City }) {
             const inTrip = t.nodes.some((n) => n.cityId === city.id);
             return (
               <button key={t.id} type="button" className="map-trip-option" onClick={() => addTo(t.id)}>
-                <span className="map-trip-dot" style={{ background: resolveTripColor(t.color) }} aria-hidden="true" />
+                <span className="map-trip-dot" style={{ background: tripColorVar(t.color) }} aria-hidden="true" />
                 <span>{t.name}</span>
                 {inTrip ? (
                   <small>

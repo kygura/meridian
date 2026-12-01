@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useMeridianStore } from "../../../store";
 import { navigate } from "../../../lib/router";
-import { resolveTripColor } from "../../../lib/tripColors";
+import { tripColorVar } from "../../../lib/tripColors";
 import { monthName } from "../../../lib/repeatCopy";
 import { Button, Popover, toast } from "../../../ui";
 import { IconChevronDown, IconPlus } from "../../../ui/icons";
@@ -55,7 +55,7 @@ export function AddToTrip({ city, month, origin }: { city: City; month: number; 
             const has = t.nodes.some((n) => n.cityId === city.id);
             return (
               <button key={t.id} type="button" className="plan-repeat-menu-item" disabled={has} onClick={() => addTo(t.id, t.name)}>
-                <span className="plan-repeat-dot" style={{ background: resolveTripColor(t.color) }} aria-hidden="true" />
+                <span className="plan-repeat-dot" style={{ background: tripColorVar(t.color) }} aria-hidden="true" />
                 <span className="plan-repeat-menu-name">{t.name}</span>
                 {has && <span className="plan-repeat-menu-note">Already added</span>}
               </button>

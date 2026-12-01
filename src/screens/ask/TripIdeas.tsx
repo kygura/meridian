@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Badge, Button, ErrorState, SectionHeader } from "../../ui";
 import { IconCheck, IconClose } from "../../ui/icons";
 import { useMeridianStore } from "../../store";
-import { resolveTripColor } from "../../lib/tripColors";
+import { tripColorVar } from "../../lib/tripColors";
 import { tripDays } from "../../lib/tripPlan";
 import type { Trip } from "../../types";
 import { dismissIdea, useTripIdeas } from "./tripIdeas";
@@ -57,7 +57,7 @@ export default function TripIdeas({ onKeep }: { onKeep: (tripId: string, name: s
             <li key={t.id} className="ask-idea">
               <div className="ask-idea-main">
                 <p className="ask-idea-name">
-                  <span className="ask-idea-dot" style={{ background: resolveTripColor(t.color) }} aria-hidden="true" />
+                  <span className="ask-idea-dot" style={{ background: tripColorVar(t.color) }} aria-hidden="true" />
                   {t.name}
                 </p>
                 <p className="ask-idea-chain">{t.nodes.map((n) => n.name).join(" → ")}</p>
