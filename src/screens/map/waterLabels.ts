@@ -11,7 +11,7 @@ const WATERS: Water[] = [
   ["Indian Ocean", 80, -15, 1],
   ["Arctic Ocean", 0, 83, 1],
   ["Southern Ocean", 20, -62, 1],
-  ["Mediterranean Sea", 18, 35, 2],
+  ["Mediterranean Sea", 17.5, 34.6, 2],
   ["Caribbean Sea", -76, 15, 2],
   ["Coral Sea", 154, -17, 2],
   ["Arabian Sea", 65, 15, 2],
@@ -19,7 +19,7 @@ const WATERS: Water[] = [
   ["South China Sea", 114, 12, 2],
   ["Tasman Sea", 161, -38, 2],
   ["Gulf of Mexico", -90, 25, 2],
-  ["North Sea", 3, 56, 2],
+  ["North Sea", 2.5, 55.3, 2],
 ];
 
 export const WATER_LABELS: GeoJSON.FeatureCollection<GeoJSON.Point, { name: string; rank: number }> = {
