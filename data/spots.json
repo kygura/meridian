@@ -1,0 +1,642 @@
+{
+ "version": 1,
+ "note": "Natural places worth a detour (ADR 0027). Standalone: no city; comfort comes from each spot's own climate cell.",
+ "spots": [
+  {
+   "id": "torres-del-paine",
+   "name": "Torres del Paine",
+   "country": "CL",
+   "lat": -50.942,
+   "lng": -72.969,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 11,
+     "end": 3
+    }
+   ],
+   "why": "Three granite towers over glacial lakes and wind-bent forest"
+  },
+  {
+   "id": "perito-moreno",
+   "name": "Perito Moreno Glacier",
+   "country": "AR",
+   "lat": -50.4965,
+   "lng": -73.1376,
+   "landscape": "glaciers",
+   "bestMonths": [
+    {
+     "start": 11,
+     "end": 3
+    }
+   ],
+   "why": "An advancing ice wall 70 m high calving into Lago Argentino"
+  },
+  {
+   "id": "iguazu-falls",
+   "name": "Iguazú Falls",
+   "country": "AR",
+   "lat": -25.6953,
+   "lng": -54.4367,
+   "landscape": "falls",
+   "bestMonths": [
+    {
+     "start": 3,
+     "end": 5
+    },
+    {
+     "start": 8,
+     "end": 10
+    }
+   ],
+   "why": "Some 275 falls along nearly 3 km of jungle rim"
+  },
+  {
+   "id": "salar-de-uyuni",
+   "name": "Salar de Uyuni",
+   "country": "BO",
+   "lat": -20.1338,
+   "lng": -67.4891,
+   "landscape": "desert",
+   "bestMonths": [
+    {
+     "start": 1,
+     "end": 3
+    }
+   ],
+   "why": "The largest salt flat on Earth, a sky mirror after rain"
+  },
+  {
+   "id": "vinicunca",
+   "name": "Vinicunca",
+   "country": "PE",
+   "lat": -13.8694,
+   "lng": -71.3033,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "Mineral-striped ridge at 5,000 m under Ausangate"
+  },
+  {
+   "id": "galapagos",
+   "name": "Galápagos Islands",
+   "country": "EC",
+   "lat": -0.7393,
+   "lng": -90.3305,
+   "landscape": "wildlife",
+   "bestMonths": [
+    {
+     "start": 12,
+     "end": 5
+    }
+   ],
+   "why": "Volcanic islands where the animals barely notice you"
+  },
+  {
+   "id": "grand-canyon",
+   "name": "Grand Canyon",
+   "country": "US",
+   "lat": 36.0544,
+   "lng": -112.1401,
+   "landscape": "canyons",
+   "bestMonths": [
+    {
+     "start": 4,
+     "end": 5
+    },
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "Nearly 2 km of layered rock cut by the Colorado"
+  },
+  {
+   "id": "yosemite-valley",
+   "name": "Yosemite Valley",
+   "country": "US",
+   "lat": 37.7456,
+   "lng": -119.5936,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 6
+    },
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "El Capitan, Half Dome and falls off sheer granite"
+  },
+  {
+   "id": "moraine-lake",
+   "name": "Moraine Lake",
+   "country": "CA",
+   "lat": 51.3217,
+   "lng": -116.186,
+   "landscape": "lakes",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 9
+    }
+   ],
+   "why": "Glacier-fed turquoise under the Valley of the Ten Peaks"
+  },
+  {
+   "id": "lake-atitlan",
+   "name": "Lake Atitlán",
+   "country": "GT",
+   "lat": 14.6907,
+   "lng": -91.2025,
+   "landscape": "lakes",
+   "bestMonths": [
+    {
+     "start": 11,
+     "end": 4
+    }
+   ],
+   "why": "A caldera lake ringed by three volcanoes"
+  },
+  {
+   "id": "jokulsarlon",
+   "name": "Jökulsárlón",
+   "country": "IS",
+   "lat": 64.0484,
+   "lng": -16.1795,
+   "landscape": "glaciers",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 9
+    }
+   ],
+   "why": "Icebergs drift from the glacier to a black-sand beach"
+  },
+  {
+   "id": "lofoten-reine",
+   "name": "Reine, Lofoten",
+   "country": "NO",
+   "lat": 67.9323,
+   "lng": 13.0887,
+   "landscape": "coast",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 8
+    }
+   ],
+   "why": "Peaks rising straight from the sea above the Arctic Circle"
+  },
+  {
+   "id": "geirangerfjord",
+   "name": "Geirangerfjord",
+   "country": "NO",
+   "lat": 62.1049,
+   "lng": 7.094,
+   "landscape": "fjords",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "A steep, narrow fjord hung with waterfalls"
+  },
+  {
+   "id": "lake-bled",
+   "name": "Lake Bled",
+   "country": "SI",
+   "lat": 46.3625,
+   "lng": 14.0938,
+   "landscape": "lakes",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "An alpine lake with a single wooded island"
+  },
+  {
+   "id": "tre-cime-di-lavaredo",
+   "name": "Tre Cime di Lavaredo",
+   "country": "IT",
+   "lat": 46.6187,
+   "lng": 12.3027,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 9
+    }
+   ],
+   "why": "Three limestone spires, the emblem of the Dolomites"
+  },
+  {
+   "id": "na-pali-coast",
+   "name": "Nā Pali Coast",
+   "country": "US",
+   "lat": 22.17,
+   "lng": -159.65,
+   "landscape": "coast",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "Fluted green cliffs dropping 1,000 m into the Pacific"
+  },
+  {
+   "id": "gasadalur",
+   "name": "Gásadalur, Faroe Islands",
+   "country": "FO",
+   "lat": 62.1063,
+   "lng": -7.4351,
+   "landscape": "coast",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 8
+    }
+   ],
+   "why": "A waterfall leaps off a sea cliff below grass-roofed hills"
+  },
+  {
+   "id": "plitvice-lakes",
+   "name": "Plitvice Lakes",
+   "country": "HR",
+   "lat": 44.8654,
+   "lng": 15.582,
+   "landscape": "lakes",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 6
+    },
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "Sixteen terraced lakes joined by travertine falls"
+  },
+  {
+   "id": "jiuzhaigou",
+   "name": "Jiuzhaigou",
+   "country": "CN",
+   "lat": 33.26,
+   "lng": 103.9186,
+   "landscape": "lakes",
+   "bestMonths": [
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "Clear, coloured lakes in a Tibetan valley, best in autumn"
+  },
+  {
+   "id": "quiraing",
+   "name": "Quiraing, Isle of Skye",
+   "country": "GB",
+   "lat": 57.6283,
+   "lng": -6.291,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "A moving landslip of ridges, pinnacles and hidden plateaus"
+  },
+  {
+   "id": "cappadocia",
+   "name": "Cappadocia",
+   "country": "TR",
+   "lat": 38.6431,
+   "lng": 34.8289,
+   "landscape": "rocks",
+   "bestMonths": [
+    {
+     "start": 4,
+     "end": 6
+    },
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "Fairy chimneys and soft valleys, best seen from a balloon at dawn"
+  },
+  {
+   "id": "wadi-rum",
+   "name": "Wadi Rum",
+   "country": "JO",
+   "lat": 29.576,
+   "lng": 35.4195,
+   "landscape": "desert",
+   "bestMonths": [
+    {
+     "start": 3,
+     "end": 5
+    },
+    {
+     "start": 9,
+     "end": 11
+    }
+   ],
+   "why": "Red sand and sandstone massifs, the Valley of the Moon"
+  },
+  {
+   "id": "erg-chebbi",
+   "name": "Erg Chebbi",
+   "country": "MA",
+   "lat": 31.147,
+   "lng": -3.972,
+   "landscape": "desert",
+   "bestMonths": [
+    {
+     "start": 10,
+     "end": 4
+    }
+   ],
+   "why": "Saharan dunes up to 150 m that change colour with the light"
+  },
+  {
+   "id": "victoria-falls",
+   "name": "Victoria Falls",
+   "country": "ZW",
+   "lat": -17.9243,
+   "lng": 25.8572,
+   "landscape": "falls",
+   "bestMonths": [
+    {
+     "start": 3,
+     "end": 6
+    }
+   ],
+   "why": "The largest sheet of falling water on Earth"
+  },
+  {
+   "id": "okavango-delta",
+   "name": "Okavango Delta",
+   "country": "BW",
+   "lat": -19.25,
+   "lng": 22.75,
+   "landscape": "wildlife",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 10
+    }
+   ],
+   "why": "An inland delta flooding the Kalahari, full of game"
+  },
+  {
+   "id": "sossusvlei",
+   "name": "Sossusvlei",
+   "country": "NA",
+   "lat": -24.7275,
+   "lng": 15.292,
+   "landscape": "desert",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "Red star dunes over the dead camelthorn of Deadvlei"
+  },
+  {
+   "id": "serengeti",
+   "name": "Serengeti",
+   "country": "TZ",
+   "lat": -2.3333,
+   "lng": 34.8333,
+   "landscape": "wildlife",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 10
+    }
+   ],
+   "why": "Endless plains and the great migration"
+  },
+  {
+   "id": "table-mountain",
+   "name": "Table Mountain",
+   "country": "ZA",
+   "lat": -33.9628,
+   "lng": 18.4098,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 11,
+     "end": 3
+    }
+   ],
+   "why": "A flat-topped mountain between two oceans"
+  },
+  {
+   "id": "lencois-maranhenses",
+   "name": "Lençóis Maranhenses",
+   "country": "BR",
+   "lat": -2.4855,
+   "lng": -43.128,
+   "landscape": "desert",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 9
+    }
+   ],
+   "why": "White dunes holding blue rainwater lagoons"
+  },
+  {
+   "id": "zhangjiajie",
+   "name": "Zhangjiajie",
+   "country": "CN",
+   "lat": 29.3249,
+   "lng": 110.4343,
+   "landscape": "rocks",
+   "bestMonths": [
+    {
+     "start": 4,
+     "end": 5
+    },
+    {
+     "start": 9,
+     "end": 10
+    }
+   ],
+   "why": "Thousands of sandstone pillars rising out of the mist"
+  },
+  {
+   "id": "ha-long-bay",
+   "name": "Hạ Long Bay",
+   "country": "VN",
+   "lat": 20.9101,
+   "lng": 107.1839,
+   "landscape": "islands",
+   "bestMonths": [
+    {
+     "start": 3,
+     "end": 5
+    },
+    {
+     "start": 9,
+     "end": 11
+    }
+   ],
+   "why": "About 1,600 limestone islets in an emerald bay"
+  },
+  {
+   "id": "mount-fuji",
+   "name": "Mount Fuji from Kawaguchiko",
+   "country": "JP",
+   "lat": 35.51,
+   "lng": 138.76,
+   "landscape": "mountains",
+   "bestMonths": [
+    {
+     "start": 11,
+     "end": 2
+    }
+   ],
+   "why": "A near-perfect snow cone, clearest on winter mornings"
+  },
+  {
+   "id": "la-digue",
+   "name": "Anse Source d'Argent, La Digue",
+   "country": "SC",
+   "lat": -4.371,
+   "lng": 55.827,
+   "landscape": "coast",
+   "bestMonths": [
+    {
+     "start": 4,
+     "end": 5
+    },
+    {
+     "start": 10,
+     "end": 11
+    }
+   ],
+   "why": "Sculpted granite boulders on a shallow turquoise lagoon"
+  },
+  {
+   "id": "raja-ampat",
+   "name": "Raja Ampat",
+   "country": "ID",
+   "lat": -0.2346,
+   "lng": 130.523,
+   "landscape": "reefs",
+   "bestMonths": [
+    {
+     "start": 10,
+     "end": 4
+    }
+   ],
+   "why": "Karst islands over the most species-rich reefs anywhere"
+  },
+  {
+   "id": "el-nido",
+   "name": "El Nido, Palawan",
+   "country": "PH",
+   "lat": 11.18,
+   "lng": 119.39,
+   "landscape": "islands",
+   "bestMonths": [
+    {
+     "start": 12,
+     "end": 4
+    }
+   ],
+   "why": "Limestone cliffs around hidden lagoons"
+  },
+  {
+   "id": "milford-sound",
+   "name": "Milford Sound",
+   "country": "NZ",
+   "lat": -44.6414,
+   "lng": 167.8974,
+   "landscape": "fjords",
+   "bestMonths": [
+    {
+     "start": 12,
+     "end": 3
+    }
+   ],
+   "why": "Fjord walls rising 1,200 m, streaming waterfalls after rain"
+  },
+  {
+   "id": "whitehaven-beach",
+   "name": "Whitehaven Beach",
+   "country": "AU",
+   "lat": -20.282,
+   "lng": 149.039,
+   "landscape": "coast",
+   "bestMonths": [
+    {
+     "start": 6,
+     "end": 10
+    }
+   ],
+   "why": "Pure silica sand swirling through Hill Inlet"
+  },
+  {
+   "id": "uluru",
+   "name": "Uluru",
+   "country": "AU",
+   "lat": -25.3444,
+   "lng": 131.0369,
+   "landscape": "rocks",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 9
+    }
+   ],
+   "why": "A sandstone monolith that glows red at sunset"
+  },
+  {
+   "id": "bora-bora",
+   "name": "Bora Bora",
+   "country": "PF",
+   "lat": -16.5004,
+   "lng": -151.7415,
+   "landscape": "islands",
+   "bestMonths": [
+    {
+     "start": 5,
+     "end": 10
+    }
+   ],
+   "why": "A lagoon of every blue around an old volcanic peak"
+  },
+  {
+   "id": "lemaire-channel",
+   "name": "Lemaire Channel",
+   "country": "AQ",
+   "lat": -65.0833,
+   "lng": -63.9667,
+   "landscape": "glaciers",
+   "bestMonths": [
+    {
+     "start": 12,
+     "end": 2
+    }
+   ],
+   "why": "An ice-walled strait off the Antarctic Peninsula"
+  }
+ ]
+}

@@ -9,6 +9,7 @@ import type { Trip } from "../../../types";
 import { StopSeason, useStopDates, useTripSeasonData } from "./season";
 import { legDepartureHint } from "../../../lib/season";
 import { StopPlan } from "./itinerary";
+import { StopSpots } from "./StopSpots";
 import { LegRow } from "./legRow";
 import { useCityIndex } from "./parts";
 import { StopEntryBadge, useTripEntry } from "./entry";
@@ -193,6 +194,7 @@ export default function StopList({ trip, route }: StopListProps) {
                   </div>
                 </div>
                 <StopSeason trip={trip} index={i} node={node} data={seasonData} dates={dates[i]} />
+                <StopSpots trip={trip} index={i} node={node} />
                 {trip.year ? <StopPlan trip={trip} index={i} node={node} monthDates={dates[i]} cityIdx={cityIdx} /> : null}
                 {leg ? (
                   <LegRow

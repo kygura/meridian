@@ -4,6 +4,7 @@ import { Hono } from "hono";
 
 import { loadCities } from "./lib/cities.js";
 import citiesRoutes from "./routes/cities.js";
+import spotsRoutes from "./routes/spots.js";
 import metricsRoutes from "./routes/metrics.js";
 import agentRoutes from "./routes/agent.js";
 import shortlistRoutes from "./routes/shortlist.js";
@@ -54,6 +55,7 @@ gateRoutes(app);
 
 // Mount API routes
 app.route("/api/cities", citiesRoutes);
+app.route("/api/spots", spotsRoutes);
 app.route("/api/metrics", metricsRoutes);
 app.route("/api/agent", agentRoutes);
 app.route("/api/shortlist", shortlistRoutes);

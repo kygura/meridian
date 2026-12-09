@@ -88,6 +88,21 @@ export interface EventDatum {
   cityName: string;
 }
 
+/** A Spot (ADR 0027) on the globe. Filled in its best months, a ring outside them. */
+export interface SpotDatum {
+  kind: "spot";
+  coord: LngLat;
+  spotId: string;
+  name: string;
+  landscape: string;
+  best: string;
+  inSeason: boolean;
+  /** The nearest airport city, for the hint and for a click. */
+  nearCityId?: string;
+  nearCityName?: string;
+  nearKm?: number;
+}
+
 export interface AnomalyDatum {
   kind: "anomaly";
   coord: LngLat;
@@ -112,7 +127,7 @@ export interface CityStyling {
   onlyMatches: boolean;
 }
 
-export type PickDatum = ArcDatum | StopDatum | RouteDatum | NodeDatum | BookingDatum | CityDatum | EventDatum | AnomalyDatum;
+export type PickDatum = ArcDatum | StopDatum | RouteDatum | NodeDatum | BookingDatum | CityDatum | EventDatum | AnomalyDatum | SpotDatum;
 
 export function hubsOf(cities: City[]): FlightHub[] {
   return cities
@@ -254,6 +269,7 @@ export interface OverlayData {
     bookings: BookingDatum[];
     events: EventDatum[];
     anomalies: AnomalyDatum[];
+    spots: SpotDatum[];
   };
 }
 
@@ -266,6 +282,7 @@ export type OverlaySource =
   | "ov-bookings"
   | "ov-events"
   | "ov-anomalies"
+  | "ov-spots"
   | "ov-selected";
 export const OVERLAY_SOURCES: OverlaySource[] = [
   "ov-cities",
@@ -276,12 +293,13 @@ export const OVERLAY_SOURCES: OverlaySource[] = [
   "ov-bookings",
   "ov-events",
   "ov-anomalies",
+  "ov-spots",
   "ov-selected",
 ];
 
 export interface OverlayInput {
   colors: MapColors;
-  show: { past: boolean; planned: boolean; cities: boolean; events?: boolean; anomalies?: boolean };
+  show: { past: boolean; planned: boolean; cities: boolean; events?: boolean; anomalies?: boolean; spots?: boolean };
   past: ReturnType<typeof buildPast> | null;
   planned: ReturnType<typeof buildPlanned>;
   bookings: BookingDatum[];
@@ -291,6 +309,7 @@ export interface OverlayInput {
   styling?: CityStyling | null;
   events?: EventDatum[];
   anomalies?: AnomalyDatum[];
+  spots?: SpotDatum[];
 }
 
 /** Colour of an anomaly marker by source. */
@@ -300,10 +319,10 @@ export function anomalyColor(source: AnomalyDatum["source"], colors: MapColors):
 
 /** GeoJSON for every overlay source. Hidden layers get empty collections. */
 export function buildOverlayData(input: OverlayInput): OverlayData {
-  const { colors, show, past, planned, bookings, cities, selectedCityId, styling, events = [], anomalies = [] } = input;
+  const { colors, show, past, planned, bookings, cities, selectedCityId, styling, events = [], anomalies = [], spots = [] } = input;
   // Palette colours stay as stored (tripColorExpr maps them per theme); custom ones lift in Night.
   const tripLift = (c: string) => (TRIP_COLORS.includes(c) ? c : tripColorHex(c, colors.theme === "dark"));
-  const pick: OverlayData["pick"] = { cities: [], arcs: [], stops: [], routes: [], nodes: [], bookings: [], events: [], anomalies: [] };
+  const pick: OverlayData["pick"] = { cities: [], arcs: [], stops: [], routes: [], nodes: [], bookings: [], events: [], anomalies: [], spots: [] };
   const src: Record<OverlaySource, FC> = {
     "ov-cities": EMPTY,
     "ov-arcs": EMPTY,
@@ -313,6 +332,7 @@ export function buildOverlayData(input: OverlayInput): OverlayData {
     "ov-bookings": EMPTY,
     "ov-events": EMPTY,
     "ov-anomalies": EMPTY,
+    "ov-spots": EMPTY,
     "ov-selected": EMPTY,
   };
 
@@ -339,6 +359,14 @@ export function buildOverlayData(input: OverlayInput): OverlayData {
     src["ov-events"] = {
       type: "FeatureCollection",
       features: events.map((e, i) => point(e.coord, { i, hid: `${e.eventId}|${e.cityId}`, k: e.eventKind })),
+    };
+  }
+
+  if (show.spots && spots.length) {
+    pick.spots = spots;
+    src["ov-spots"] = {
+      type: "FeatureCollection",
+      features: spots.map((sp, i) => point(sp.coord, { i, hid: `spot|${sp.spotId}`, on: sp.inSeason })),
     };
   }
 
@@ -412,6 +440,7 @@ export function buildOverlayData(input: OverlayInput): OverlayData {
 export const PICK_LAYERS: [string, keyof OverlayData["pick"]][] = [
   ["ov-anomalies", "anomalies"],
   ["ov-events", "events"],
+  ["ov-spots", "spots"],
   ["ov-nodes", "nodes"],
   ["ov-stops", "stops"],
   ["ov-bookings", "bookings"],
@@ -499,6 +528,7 @@ export function overlayLayers(
     },
     { id: "ov-stops", type: "circle", source: "ov-stops", paint: paint["ov-stops"] },
     { id: "ov-nodes", type: "circle", source: "ov-nodes", paint: paint["ov-nodes"] },
+    { id: "ov-spots", type: "circle", source: "ov-spots", paint: paint["ov-spots"] },
     { id: "ov-events", type: "circle", source: "ov-events", paint: paint["ov-events"] },
     { id: "ov-anomalies", type: "circle", source: "ov-anomalies", paint: paint["ov-anomalies"] },
     { id: "ov-selected", type: "circle", source: "ov-selected", paint: paint["ov-selected"] },
@@ -613,6 +643,14 @@ export function overlayPaint(colors: MapColors, hover: string | null): Record<st
       "circle-stroke-color": colors.dot,
       "circle-stroke-width": 1.6,
     },
+    "ov-spots": {
+      // Filled in the spot's best months, a hollow ring outside them.
+      "circle-color": ["case", ["get", "on"], colors.success, colors.paper],
+      "circle-radius": z([[1, ["case", h, 5.5, 3.8]], [6, ["case", h, 8, 6]]]),
+      "circle-stroke-color": colors.success,
+      "circle-stroke-width": z([[1, 1.6], [6, 2.2]]),
+      "circle-opacity": ["case", ["get", "on"], 0.95, 0.85],
+    },
     "ov-anomalies-halo": {
       "circle-pitch-alignment": "map",
       "circle-color": ["get", "color"],
@@ -671,5 +709,12 @@ export function describe(d: PickDatum, fmtDate: (iso: string) => string): { titl
       return { title: d.title, sub: `${d.cityName} · ${eventKindLabel(d.eventKind)} · ${d.date ? fmtDate(d.date) : d.recurring ? recurringWhen({ month: 1, months: d.months }) : ""}`.replace(/ · $/, "") };
     case "anomaly":
       return { title: d.label, sub: d.sub };
+    case "spot":
+      return {
+        title: d.name,
+        sub: [d.landscape, `Best ${d.best}${d.inSeason ? " · In season" : ""}`, d.nearCityName ? `${Math.round(d.nearKm ?? 0)} km from ${d.nearCityName}` : ""]
+          .filter(Boolean)
+          .join(" · "),
+      };
   }
 }

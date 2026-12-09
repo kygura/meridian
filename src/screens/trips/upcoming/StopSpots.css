@@ -1,0 +1,31 @@
+/* Spots under a trip stop (ADR 0027). Same indent as the season and itinerary rows. */
+.trips-spots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-2) calc(var(--space-2) + 52px);
+  font-size: 12px;
+  color: var(--muted);
+}
+.trips-spots-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.trips-spot.is-off-season {
+  border-style: dashed;
+}
+.trips-spots-add {
+  width: auto;
+  max-width: 260px;
+}
+@media (max-width: 899px) {
+  .trips-spots {
+    padding-left: 0;
+  }
+  .trips-spots-add {
+    max-width: 100%;
+    flex: 1;
+  }
+}

@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { isoDateSchema } from "../journalSchemas.js";
+import { spotRefSchema } from "../spotSchemas.js";
 
 const iata = z
   .string()
@@ -125,11 +126,8 @@ export const watchSchema = z.object({
  * when it differs from the airport city the entry is keyed on. The city stays
  * the place for fares and seasonality; the spot is what the list shows.
  */
-export const spotSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-});
+/** The shared SpotRef shape (ADR 0027): the wire format is unchanged. */
+export const spotSchema = spotRefSchema;
 export type Spot = z.infer<typeof spotSchema>;
 
 export const wishlistEntryInputSchema = z.object({

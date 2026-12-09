@@ -1,0 +1,37 @@
+// Spots (ADR 0027): natural places marked by their own coordinates, not keyed on a City.
+// Shapes mirror src/types.ts Spot. Each spot's comfort comes from its own 0.25 degree climate cell.
+
+import { readFileSync } from "fs";
+import { getDataPath } from "./paths.js";
+import { cellKeyFor, decodeMonths } from "./climateNormals.js";
+import { climateCells } from "./seasonality.js";
+import { spotsFileSchema, type Spot } from "./spotSchemas.js";
+
+export { LANDSCAPES, spotRefSchema, spotSchema, type Spot } from "./spotSchemas.js";
+
+let cached: Spot[] | null = null;
+
+/** Every spot in data/spots.json. A malformed file throws: the dataset is committed and tested; a missing one gives none. */
+export function getSpots(): Spot[] {
+  if (cached) return cached;
+  let text: string;
+  try {
+    text = readFileSync(getDataPath("spots.json"), "utf-8");
+  } catch {
+    // A DATA_DIR without the file (tests, overrides) has no spots.
+    return (cached = []);
+  }
+  const parsed = spotsFileSchema.parse(JSON.parse(text));
+  cached = parsed.spots;
+  return cached;
+}
+
+export function resetSpotsCache(): void {
+  cached = null;
+}
+
+/** The 12 monthly Comfort Index scores of a spot's own cell, or null where the cell has none yet (a gap, not a guess). */
+export function spotComfort(spot: Pick<Spot, "lat" | "lng">): number[] | null {
+  const months = decodeMonths(climateCells()[cellKeyFor(spot.lat, spot.lng)]);
+  return months ? months.map((m) => m.score) : null;
+}

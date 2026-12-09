@@ -162,6 +162,7 @@ export default function LayerMenu({ colors, years, pastLoading }: LayerMenuProps
         <SwitchRow layer="metrics" name="City metrics" hint="Safety, quality of life, internet, cost, crowds, healthcare">
           <MetricControls />
         </SwitchRow>
+        <SwitchRow layer="spots" name="Spots" hint={`Natural places worth a detour; filled where ${MONTH_NAMES[month - 1]} is a best month`} />
         <SwitchRow layer="events" name="Events" hint={`Festivals, nature seasons, eclipses and the sky in ${MONTH_NAMES[month - 1]}`} />
         <SwitchRow layer="anomalies" name="Anomalies" hint="Conflicts, advisories, seasonal hazards and news alerts">
           <label className="map-check">

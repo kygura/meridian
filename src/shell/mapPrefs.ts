@@ -7,7 +7,7 @@ import type { MetricId, MetricThresholds } from "../lib/cityMetrics";
 // Map layer choices, remembered per browser. Shared so other screens (quick log) can
 // switch a layer on; the map screen owns the UI.
 
-export type MapLayer = "past" | "planned" | "cities" | "seasons" | "metrics" | "events" | "anomalies";
+export type MapLayer = "past" | "planned" | "cities" | "seasons" | "metrics" | "events" | "anomalies" | "spots";
 
 /** How city labels are written: English, the city's own language, or both. */
 export type CityNames = "english" | "native" | "both";
@@ -59,6 +59,7 @@ const DEFAULT_LAYERS: Record<MapLayer, boolean> = {
   metrics: false,
   events: false,
   anomalies: false,
+  spots: true,
 };
 
 const clampPct = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
