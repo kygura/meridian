@@ -33,7 +33,7 @@
 // coldest months (none at <=9C, all at >=15C), whichever is larger. Cairo, the Gulf, Phoenix and the
 // Gobi keep the full penalty; Lanzarote keeps none. Without the year's temperatures it applies in full.
 //
-// Water spots (ADR 0028): a coast or reef Spot is scored on WATER_TEMP_CURVE, full marks up to a 28C
+// Water spots (ADR 0028): a coast, reef or island Spot is scored on WATER_TEMP_CURVE, full marks up to a 28C
 // mean, since the heat that tires a city day is what a beach is for. Cities always use TEMP_CURVE.
 
 /** [mean C, temperature comfort] points; linear between them, flat beyond the ends. */
@@ -56,7 +56,7 @@ export const TEMP_CURVE: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /**
- * The curve for a spot you swim at (ADR 0028): coast and reef spots. Humid heat that wears on a city
+ * The curve for a spot you swim at (ADR 0028): coast, reef and island spots. Humid heat that wears on a city
  * day is the point of a beach or a reef, so the band of full comfort runs on to a 28C mean before
  * falling; past it the heat still counts. The cool side is TEMP_CURVE's.
  */
@@ -69,7 +69,7 @@ export const WATER_TEMP_CURVE: ReadonlyArray<readonly [number, number]> = [
   [36, 0],
 ];
 
-/** How a place is scored beyond its weather. `water`: a coast or reef spot, scored on WATER_TEMP_CURVE. */
+/** How a place is scored beyond its weather. `water`: a coast, reef or island spot, scored on WATER_TEMP_CURVE. */
 export interface ComfortOptions {
   water?: boolean;
 }
