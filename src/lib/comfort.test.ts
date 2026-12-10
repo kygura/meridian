@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  WATER_TEMP_CURVE,
+  PRECIP_MAX_PENALTY,
   AIR_BAND_LABEL,
   airBand,
   airPenalty,
@@ -222,5 +224,28 @@ describe("sky term (ADR 0026)", () => {
     const arrecife = { precipMm: 80, warmestC: 23.6, coldestC: 17.1 };
     expect(comfortScore(17.2, 6, undefined, arrecife, 8)).toBe(100);
     expect(comfortBreakdown(17.2, 6, undefined, arrecife, 8).sky).toBe(0);
+  });
+});
+
+describe("water spots (ADR 0028)", () => {
+  it("keeps full marks up to a 28C mean, then falls to 0 at 36C", () => {
+    expect(tempComfort(27, WATER_TEMP_CURVE)).toBe(100);
+    expect(tempComfort(28, WATER_TEMP_CURVE)).toBe(100);
+    expect(tempComfort(31, WATER_TEMP_CURVE)).toBeCloseTo(67.5);
+    expect(tempComfort(36, WATER_TEMP_CURVE)).toBe(0);
+  });
+
+  it("matches the city curve on the cool side", () => {
+    for (const c of [-10, 0, 9, 13, 16]) expect(tempComfort(c, WATER_TEMP_CURVE)).toBe(tempComfort(c));
+  });
+
+  it("lifts a humid tropical month for a water spot only, and keeps the full rain penalty", () => {
+    const city = comfortBreakdown(27, 380);
+    const water = comfortBreakdown(27, 380, null, null, null, { water: true });
+    expect(city.score).toBeLessThan(35);
+    expect(water.temp).toBe(100);
+    expect(water.rain).toBe(PRECIP_MAX_PENALTY);
+    expect(water.score).toBe(65);
+    expect(comfortScore(27, 380)).toBe(city.score);
   });
 });

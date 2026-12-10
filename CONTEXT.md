@@ -119,7 +119,8 @@ _Avoid_: place, location, attraction, point of interest
 
 **Landscape**:
 What kind of land a Spot is: mountains, lakes, falls, fjords, glaciers, coast, islands, reefs, desert,
-canyons, rocks or wildlife.
+canyons, rocks or wildlife. Coast and reefs are water spots: their Comfort Index does not hold humid
+heat against them (full temperature marks up to a 28°C mean, ADR 0028).
 _Avoid_: category, type
 
 ### Trips and booking

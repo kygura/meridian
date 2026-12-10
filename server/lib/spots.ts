@@ -30,8 +30,12 @@ export function resetSpotsCache(): void {
   cached = null;
 }
 
+/** Landscapes scored as places you swim at (ADR 0028): humid heat is not held against them. */
+export const WATER_LANDSCAPES: ReadonlyArray<Spot["landscape"]> = ["coast", "reefs"];
+
 /** The 12 monthly Comfort Index scores of a spot's own cell, or null where the cell has none yet (a gap, not a guess). */
-export function spotComfort(spot: Pick<Spot, "lat" | "lng">): number[] | null {
-  const months = decodeMonths(climateCells()[cellKeyFor(spot.lat, spot.lng)]);
+export function spotComfort(spot: Pick<Spot, "lat" | "lng"> & { landscape?: Spot["landscape"] }): number[] | null {
+  const water = spot.landscape !== undefined && WATER_LANDSCAPES.includes(spot.landscape);
+  const months = decodeMonths(climateCells()[cellKeyFor(spot.lat, spot.lng)], { water });
   return months ? months.map((m) => m.score) : null;
 }

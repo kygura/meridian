@@ -22,6 +22,16 @@ describe("spots on the server", () => {
     expect(spotComfort({ lat: -40, lng: -130 })).toBeNull();
   });
 
+  it("scores coast and reef spots without the humid-heat penalty (ADR 0028)", () => {
+    const rajaAmpat = getSpots().find((s) => s.id === "raja-ampat")!;
+    const asWater = spotComfort(rajaAmpat);
+    const asLand = spotComfort({ lat: rajaAmpat.lat, lng: rajaAmpat.lng });
+    if (asWater === null || asLand === null) return; // cell not on file in this DATA_DIR
+    for (let i = 0; i < 12; i++) expect(asWater[i]!).toBeGreaterThan(asLand[i]!);
+    const moraine = getSpots().find((s) => s.id === "moraine-lake")!;
+    expect(spotComfort(moraine)).toEqual(spotComfort({ lat: moraine.lat, lng: moraine.lng }));
+  });
+
   it("keeps the Atlas spot shape on the wire", () => {
     expect(spotRefSchema.parse({ name: " Benagil ", lat: 37.08, lng: -8.42 })).toEqual({ name: "Benagil", lat: 37.08, lng: -8.42 });
   });

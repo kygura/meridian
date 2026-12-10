@@ -12,6 +12,8 @@
 
 **Data.** `data/spots.json`: 40 natural places on every continent, hand-picked. Best months are the conventional visiting seasons, a first pass to check against each spot's own Comfort Index as its cell fills in. Served with comfort at `GET /api/spots` (public, read-only, no provider call); the client also bundles the file for the map and the editor so they work offline.
 
+**Comfort for water spots.** Coast and reef spots are scored without the humid-heat penalty: ADR 0028.
+
 **Not done.** No spot panel, no spot search in the finder, no spots in the Agent's tools, no spots on Share Links or in the calendar feed. No man-made places: the first curation is natural only.
 
 Rejected:

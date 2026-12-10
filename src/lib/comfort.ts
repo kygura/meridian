@@ -32,6 +32,9 @@
 // means: the warmest month's mean (none at <=24C, all at >=28C) or the gap between the warmest and
 // coldest months (none at <=9C, all at >=15C), whichever is larger. Cairo, the Gulf, Phoenix and the
 // Gobi keep the full penalty; Lanzarote keeps none. Without the year's temperatures it applies in full.
+//
+// Water spots (ADR 0028): a coast or reef Spot is scored on WATER_TEMP_CURVE, full marks up to a 28C
+// mean, since the heat that tires a city day is what a beach is for. Cities always use TEMP_CURVE.
 
 /** [mean C, temperature comfort] points; linear between them, flat beyond the ends. */
 export const TEMP_CURVE: ReadonlyArray<readonly [number, number]> = [
@@ -51,6 +54,25 @@ export const TEMP_CURVE: ReadonlyArray<readonly [number, number]> = [
   [34, 9],
   [36, 0],
 ];
+
+/**
+ * The curve for a spot you swim at (ADR 0028): coast and reef spots. Humid heat that wears on a city
+ * day is the point of a beach or a reef, so the band of full comfort runs on to a 28C mean before
+ * falling; past it the heat still counts. The cool side is TEMP_CURVE's.
+ */
+export const WATER_TEMP_CURVE: ReadonlyArray<readonly [number, number]> = [
+  ...TEMP_CURVE.filter(([c]) => c <= 16),
+  [28, 100],
+  [30, 80],
+  [32, 55],
+  [34, 25],
+  [36, 0],
+];
+
+/** How a place is scored beyond its weather. `water`: a coast or reef spot, scored on WATER_TEMP_CURVE. */
+export interface ComfortOptions {
+  water?: boolean;
+}
 
 export const PRECIP_FREE_MM = 30;
 export const PRECIP_MAX_MM = 250;
@@ -110,15 +132,15 @@ export interface ComfortBreakdown {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function tempComfort(tempC: number): number {
-  const first = TEMP_CURVE[0]!;
-  const last = TEMP_CURVE[TEMP_CURVE.length - 1]!;
+export function tempComfort(tempC: number, curve: ReadonlyArray<readonly [number, number]> = TEMP_CURVE): number {
+  const first = curve[0]!;
+  const last = curve[curve.length - 1]!;
   if (!(tempC > first[0])) return first[1];
   if (tempC >= last[0]) return last[1];
-  for (let i = 1; i < TEMP_CURVE.length; i++) {
-    const [x1, y1] = TEMP_CURVE[i]!;
+  for (let i = 1; i < curve.length; i++) {
+    const [x1, y1] = curve[i]!;
     if (tempC <= x1) {
-      const [x0, y0] = TEMP_CURVE[i - 1]!;
+      const [x0, y0] = curve[i - 1]!;
       return clamp(y0 + ((y1 - y0) * (tempC - x0)) / (x1 - x0), 0, 100);
     }
   }
@@ -192,8 +214,8 @@ export function annualRain(precips: ReadonlyArray<number | null | undefined>): n
   return precips.length === 52 ? sum * (365.25 / 364) : sum;
 }
 
-export function comfortBreakdown(tempC: number, precipMm: number, pm25?: number | null, yearIn?: number | YearClimate | null, sunH?: number | null): ComfortBreakdown {
-  const temp = tempComfort(tempC);
+export function comfortBreakdown(tempC: number, precipMm: number, pm25?: number | null, yearIn?: number | YearClimate | null, sunH?: number | null, opts?: ComfortOptions): ComfortBreakdown {
+  const temp = tempComfort(tempC, opts?.water ? WATER_TEMP_CURVE : TEMP_CURVE);
   const rain = rainPenalty(precipMm) * rainShare(tempC, temp);
   const airKnown = typeof pm25 === "number" && Number.isFinite(pm25);
   const air = airKnown ? airPenalty(pm25 as number) : 0;
@@ -217,8 +239,8 @@ export function comfortBreakdown(tempC: number, precipMm: number, pm25?: number 
 }
 
 /** The Comfort Index for a month (precip in mm/month) with an optional monthly-mean PM2.5 and mean sunshine hours a day. */
-export function comfortScore(tempC: number, precipMm: number, pm25?: number | null, year?: number | YearClimate | null, sunH?: number | null): number {
-  return comfortBreakdown(tempC, precipMm, pm25, year, sunH).score;
+export function comfortScore(tempC: number, precipMm: number, pm25?: number | null, year?: number | YearClimate | null, sunH?: number | null, opts?: ComfortOptions): number {
+  return comfortBreakdown(tempC, precipMm, pm25, year, sunH, opts).score;
 }
 
 /** Weeks in an average month; converts a mm-per-week normal to the mm-per-month scale the formula uses. */
