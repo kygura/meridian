@@ -6,6 +6,7 @@ import { getDataPath } from "./paths.js";
 import { cellKeyFor, decodeMonths } from "./climateNormals.js";
 import { climateCells } from "./seasonality.js";
 import { spotsFileSchema, type Spot } from "./spotSchemas.js";
+import type { getCities } from "./cities.js";
 
 export { LANDSCAPES, spotRefSchema, spotSchema, type Spot } from "./spotSchemas.js";
 
@@ -38,4 +39,12 @@ export function spotComfort(spot: Pick<Spot, "lat" | "lng"> & { landscape?: Spot
   const water = spot.landscape !== undefined && WATER_LANDSCAPES.includes(spot.landscape);
   const months = decodeMonths(climateCells()[cellKeyFor(spot.lat, spot.lng)], { water });
   return months ? months.map((m) => m.score) : null;
+}
+
+/**
+ * Spots as places for the climate backfill plan (the script and the nightly job): population 0 and
+ * id "spot:<id>", so a cell a city shares is fetched once and a remote one still gets filled.
+ */
+export function spotPlaces(): ReturnType<typeof getCities> {
+  return getSpots().map((s) => ({ id: `spot:${s.id}`, name: s.name, country: s.country, lat: s.lat, lng: s.lng, population: 0 })) as unknown as ReturnType<typeof getCities>;
 }

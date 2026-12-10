@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getSpots, spotComfort } from "./spots.js";
+import { getSpots, spotComfort, spotPlaces } from "./spots.js";
+import { planBackfill } from "./climateBackfill.js";
 import { spotRefSchema, spotSchema } from "./spotSchemas.js";
 import { tripInputSchema } from "./trips.js";
 
@@ -30,6 +31,14 @@ describe("spots on the server", () => {
     for (let i = 0; i < 12; i++) expect(asWater[i]!).toBeGreaterThan(asLand[i]!);
     const moraine = getSpots().find((s) => s.id === "moraine-lake")!;
     expect(spotComfort(moraine)).toEqual(spotComfort({ lat: moraine.lat, lng: moraine.lng }));
+  });
+
+  it("puts every spot cell in the backfill plan, first when asked", () => {
+    const places = spotPlaces();
+    expect(places).toHaveLength(40);
+    const plan = planBackfill(places, {}, { firstIds: new Set(places.map((p) => p.id)) });
+    expect(plan.length).toBeGreaterThan(0);
+    for (const item of plan) expect(item.rep.id.startsWith("spot:")).toBe(true);
   });
 
   it("keeps the Atlas spot shape on the wire", () => {

@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
 import { dirname } from "path";
 import { loadCities, getCities } from "../server/lib/cities.ts";
 import { getDataPath } from "../server/lib/paths.ts";
-import { getSpots } from "../server/lib/spots.ts";
+import { spotPlaces } from "../server/lib/spots.ts";
 import {
   AIR_WEIGHT,
   AIR_WINDOW,
@@ -69,8 +69,7 @@ async function main() {
   loadCities();
   // Spots (ADR 0027) keep their own climate: their cells join the plan as population-0 places,
   // so a cell a city shares is never fetched twice and a remote one (Antarctica) still gets filled.
-  const spotPlaces = getSpots().map((s) => ({ id: `spot:${s.id}`, name: s.name, country: s.country, lat: s.lat, lng: s.lng, population: 0 }));
-  const cities = [...getCities(), ...spotPlaces] as ReturnType<typeof getCities>;
+  const cities = [...getCities(), ...spotPlaces()];
   const file = load();
   file.weatherWindow = WEATHER_WINDOW;
   file.airWindow = AIR_WINDOW;
