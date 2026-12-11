@@ -37,7 +37,9 @@ import {
   PICK_LAYERS,
   type OverlayData,
   type PickDatum,
+  type SpotDatum,
 } from "./overlays";
+import { bestMonthsLabel, LANDSCAPE_LABEL, nearestCity, SPOTS, spotInSeason } from "../../lib/spots";
 import { haversineKm } from "../../lib/geo";
 import { useMapColors } from "./useMapColors";
 import LayerMenu from "./LayerMenu";
@@ -262,6 +264,29 @@ export default function MapScreen({ active }: MapScreenProps) {
     }),
     [finder, prefs.metrics, metricIndex, metricPrefs.colorBy, onlyMatches]
   );
+  // Spots (ADR 0027): always loaded with the bundle; the nearest airport city only once cities are in.
+  const spotNear = useMemo(() => new Map(SPOTS.map((sp) => [sp.id, nearestCity(sp, cities)])), [cities]);
+  const spotPoints = useMemo<SpotDatum[]>(
+    () =>
+      prefs.spots
+        ? SPOTS.map((sp) => {
+            const near = spotNear.get(sp.id);
+            return {
+              kind: "spot",
+              coord: [sp.lng, sp.lat],
+              spotId: sp.id,
+              name: sp.name,
+              landscape: LANDSCAPE_LABEL[sp.landscape],
+              best: bestMonthsLabel(sp),
+              inSeason: spotInSeason(sp, month),
+              nearCityId: near?.city.id,
+              nearCityName: near?.city.name,
+              nearKm: near?.km,
+            };
+          })
+        : [],
+    [prefs.spots, spotNear, month]
+  );
   const eventPoints = useMemo(() => (events.data ? eventData(events.data) : []), [events.data]);
   const anomalyPoints = useMemo(() => {
     if (!prefs.anomalies) return [];
@@ -361,8 +386,9 @@ export default function MapScreen({ active }: MapScreenProps) {
         styling,
         events: eventPoints,
         anomalies: anomalyPoints,
+        spots: spotPoints,
       }),
-    [colors, prefs, past, planned, bookingData, cityData, selectedCityId, styling, eventPoints, anomalyPoints]
+    [colors, prefs, past, planned, bookingData, cityData, selectedCityId, styling, eventPoints, anomalyPoints, spotPoints]
   );
 
   useEffect(() => {
@@ -435,7 +461,9 @@ export default function MapScreen({ active }: MapScreenProps) {
                 ? `${d.eventId}|${d.cityId}`
                 : d.kind === "anomaly"
                   ? d.id
-                  : d.tripId
+                  : d.kind === "spot"
+                    ? `spot|${d.spotId}`
+                    : d.tripId
       );
       canvas.style.cursor = "pointer";
     };
@@ -483,6 +511,10 @@ export default function MapScreen({ active }: MapScreenProps) {
           break;
         case "anomaly":
           if (d.cityId) openCity(d.cityId);
+          break;
+        case "spot":
+          // A spot has no panel of its own: open the airport city you would reach it from.
+          if (d.nearCityId) openCity(d.nearCityId);
           break;
       }
     };

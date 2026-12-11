@@ -1,0 +1,2037 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "festivities",
+      "ok": true,
+      "count": 58,
+      "unmatched": 17,
+      "detail": {
+        "candidates": 83,
+        "excluded": 8
+      },
+      "fetchedAt": "2026-12-09T22:12:56.941Z"
+    },
+    {
+      "id": "national-festivities",
+      "ok": true,
+      "count": 31,
+      "unmatched": 2,
+      "detail": {
+        "candidates": 240,
+        "kept": 32,
+        "undated": 2,
+        "movedToOwnVersion": 1
+      },
+      "fetchedAt": "2026-12-09T22:12:56.941Z",
+      "rules": 3
+    },
+    {
+      "id": "eclipses",
+      "ok": true,
+      "count": 5,
+      "unplaced": 3,
+      "detail": {
+        "solar": 4,
+        "lunar": 1
+      },
+      "fetchedAt": "2026-12-09T22:12:56.941Z"
+    },
+    {
+      "id": "highlights",
+      "ok": false,
+      "count": 0,
+      "error": "no Anthropic key"
+    },
+    {
+      "id": "aurora",
+      "ok": true,
+      "count": 1,
+      "detail": {
+        "seasonCities": 142,
+        "peakKpNext3Days": 3.7
+      },
+      "fetchedAt": "2026-12-09T22:12:56.941Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "wd-Q98537083",
+      "title": "Adaakoya Festival",
+      "kind": "festival",
+      "cityIds": [
+        "bolgatanga-ghana"
+      ],
+      "month": 1,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98537083",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q4678353",
+      "title": "Adae Kese Festival",
+      "kind": "festival",
+      "cityIds": [
+        "kumasi-ghana"
+      ],
+      "month": 1,
+      "months": [
+        1,
+        7,
+        10
+      ],
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q4678353",
+      "feed": "festivities"
+    },
+    {
+      "title": "Chinese New Year",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q131772",
+      "feed": "national-festivities",
+      "id": "wd-Q131772-2028-01-26",
+      "month": 1,
+      "date": "2028-01-26",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "id": "wd-Q5434437",
+      "title": "Fao festival",
+      "kind": "festival",
+      "cityIds": [
+        "bolgatanga-ghana"
+      ],
+      "month": 1,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5434437",
+      "feed": "festivities"
+    },
+    {
+      "title": "Hatsumōde",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan",
+        "saka-japan",
+        "yokohama-japan",
+        "nagoya-japan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1032381",
+      "feed": "national-festivities",
+      "id": "wd-Q1032381",
+      "month": 1,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q98569269",
+      "title": "Inkronu Festival",
+      "kind": "festival",
+      "cityIds": [
+        "sekondi-ghana"
+      ],
+      "month": 1,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98569269",
+      "feed": "festivities"
+    },
+    {
+      "title": "Japanese New Year",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan",
+        "saka-japan",
+        "yokohama-japan",
+        "nagoya-japan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q701398",
+      "feed": "national-festivities",
+      "id": "wd-Q701398",
+      "month": 1,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q98567929",
+      "title": "Kpini Kyiu Festival",
+      "kind": "festival",
+      "cityIds": [
+        "wa-ghana"
+      ],
+      "month": 1,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98567929",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q98594628",
+      "title": "Kwafie Festival",
+      "kind": "festival",
+      "cityIds": [
+        "sunyani-ghana"
+      ],
+      "month": 1,
+      "months": [
+        1,
+        10,
+        11
+      ],
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98594628",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q98566187",
+      "title": "Nkompo Festival",
+      "kind": "festival",
+      "cityIds": [
+        "sunyani-ghana"
+      ],
+      "month": 1,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98566187",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q3577551",
+      "title": "Solar eclipse of January 26, 2028",
+      "kind": "eclipse",
+      "cityIds": [],
+      "month": 1,
+      "date": "2028-01-26",
+      "recurring": false,
+      "tags": [
+        "eclipse",
+        "solar-eclipse",
+        "annular-solar-eclipse"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3577551",
+      "feed": "eclipses"
+    },
+    {
+      "title": "Tết",
+      "kind": "festival",
+      "cityIds": [
+        "hanoi-vietnam",
+        "ho-chi-minh-city-vietnam",
+        "haiphong-vietnam",
+        "can-tho-vietnam"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q912988",
+      "feed": "national-festivities",
+      "id": "wd-Q912988-2028-01-26",
+      "month": 1,
+      "date": "2028-01-26",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "id": "wd-Q2710193",
+      "title": "Aalst Carnival",
+      "kind": "festival",
+      "cityIds": [
+        "brussels-belgium"
+      ],
+      "month": 2,
+      "months": [
+        2,
+        3
+      ],
+      "recurring": true,
+      "tags": [
+        "festival",
+        "burgundian-carnival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2710193",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q5044119",
+      "title": "Carnival of Las Palmas",
+      "kind": "festival",
+      "cityIds": [
+        "las-palmas-spain"
+      ],
+      "month": 2,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "carnival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5044119",
+      "feed": "festivities"
+    },
+    {
+      "title": "Chinese New Year",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q131772",
+      "feed": "national-festivities",
+      "id": "wd-Q131772-2027-02-07",
+      "month": 2,
+      "date": "2027-02-07",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "id": "wd-Q1433233",
+      "title": "Krakelingen and Tonnekensbrand Geraardsbergen",
+      "kind": "festival",
+      "cityIds": [
+        "gent-belgium"
+      ],
+      "month": 2,
+      "months": [
+        2,
+        3
+      ],
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1433233",
+      "feed": "festivities"
+    },
+    {
+      "title": "Maha Shivaratri",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "colombo-sri-lanka",
+        "jaffna-sri-lanka",
+        "batticaloa-sri-lanka",
+        "anuradhapura-sri-lanka",
+        "islamabad-pakistan",
+        "karachi-pakistan",
+        "lahore-pakistan",
+        "faisalabad-pakistan",
+        "kathmandu-nepal",
+        "hetauda-nepal",
+        "pokhara-nepal",
+        "biratnagar-nepal"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "hindu-festivals"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q848070",
+      "feed": "national-festivities",
+      "id": "wd-Q848070",
+      "month": 2,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q929531",
+      "title": "Sapporo Snow Festival",
+      "kind": "festival",
+      "cityIds": [
+        "sapporo-japan"
+      ],
+      "month": 2,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "japanese-festival",
+        "winter-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q929531",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q3577558",
+      "title": "Solar eclipse of February 6, 2027",
+      "kind": "eclipse",
+      "cityIds": [],
+      "month": 2,
+      "date": "2027-02-06",
+      "recurring": false,
+      "tags": [
+        "eclipse",
+        "solar-eclipse",
+        "annular-solar-eclipse"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3577558",
+      "feed": "eclipses"
+    },
+    {
+      "title": "Tết",
+      "kind": "festival",
+      "cityIds": [
+        "hanoi-vietnam",
+        "ho-chi-minh-city-vietnam",
+        "haiphong-vietnam",
+        "can-tho-vietnam"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q912988",
+      "feed": "national-festivities",
+      "id": "wd-Q912988-2027-02-07",
+      "month": 2,
+      "date": "2027-02-07",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "title": "Vasant Panchami",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "kite-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q220281",
+      "feed": "national-festivities",
+      "id": "wd-Q220281",
+      "month": 2,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q98544651",
+      "title": "Asikoe Festival",
+      "kind": "festival",
+      "cityIds": [
+        "ho-ghana"
+      ],
+      "month": 3,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98544651",
+      "feed": "festivities"
+    },
+    {
+      "title": "Hinamatsuri",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan",
+        "saka-japan",
+        "yokohama-japan",
+        "nagoya-japan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "pentad",
+        "folk-culture",
+        "japanese-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q844110",
+      "feed": "national-festivities",
+      "id": "wd-Q844110",
+      "month": 3,
+      "recurring": true
+    },
+    {
+      "title": "Holii",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "kathmandu-nepal",
+        "hetauda-nepal",
+        "pokhara-nepal",
+        "biratnagar-nepal",
+        "amsterdam-netherlands",
+        "the-hague-netherlands",
+        "utrecht-netherlands",
+        "eindhoven-netherlands"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "spring-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10259",
+      "feed": "national-festivities",
+      "id": "wd-Q10259",
+      "month": 3,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q1854972",
+      "title": "Floralies of Ghent",
+      "kind": "festival",
+      "cityIds": [
+        "gent-belgium"
+      ],
+      "month": 4,
+      "months": [
+        4,
+        5
+      ],
+      "recurring": true,
+      "tags": [
+        "festival",
+        "flower-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1854972",
+      "feed": "festivities"
+    },
+    {
+      "title": "Qingming Festival",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q718778",
+      "feed": "national-festivities",
+      "id": "wd-Q718778",
+      "month": 4,
+      "recurring": true
+    },
+    {
+      "title": "Rama Navami",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "kathmandu-nepal",
+        "hetauda-nepal",
+        "pokhara-nepal",
+        "biratnagar-nepal"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1771621",
+      "feed": "national-festivities",
+      "id": "wd-Q1771621",
+      "month": 4,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q520500",
+      "title": "Sechseläuten",
+      "kind": "festival",
+      "cityIds": [
+        "z-rich-switzerland"
+      ],
+      "month": 4,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "spring-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q520500",
+      "feed": "festivities"
+    },
+    {
+      "title": "Songkran",
+      "kind": "festival",
+      "cityIds": [
+        "bangkok-thailand",
+        "chiang-mai-thailand",
+        "hat-yai-thailand",
+        "ubon-ratchathani-thailand"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q215014",
+      "feed": "national-festivities",
+      "id": "wd-Q215014",
+      "month": 4,
+      "recurring": true
+    },
+    {
+      "title": "Duanwu Festival",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china",
+        "taipei-taiwan",
+        "kaohsiung-taiwan",
+        "taichung-taiwan",
+        "tainan-taiwan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1254268",
+      "feed": "national-festivities",
+      "id": "wd-Q1254268-2028-05-28",
+      "month": 5,
+      "date": "2028-05-28",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "id": "wd-Q3610588",
+      "title": "Hiroshima Flower Festival",
+      "kind": "festival",
+      "cityIds": [
+        "hiroshima-japan"
+      ],
+      "month": 5,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3610588",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q3147421",
+      "title": "Ibilaldia",
+      "kind": "festival",
+      "cityIds": [
+        "bilbao-spain"
+      ],
+      "month": 5,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3147421",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q218646",
+      "title": "Kanda Matsuri",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan"
+      ],
+      "month": 5,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "tenka-matsuri",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q218646",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q6711801",
+      "title": "L’Aplec del Caragol",
+      "kind": "festival",
+      "cityIds": [
+        "lleida-spain"
+      ],
+      "month": 5,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "food-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q6711801",
+      "feed": "festivities"
+    },
+    {
+      "title": "Duanwu Festival",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china",
+        "taipei-taiwan",
+        "kaohsiung-taiwan",
+        "taichung-taiwan",
+        "tainan-taiwan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1254268",
+      "feed": "national-festivities",
+      "id": "wd-Q1254268-2027-06-09",
+      "month": 6,
+      "date": "2027-06-09",
+      "recurring": false,
+      "note": "Date follows the Chinese calendar."
+    },
+    {
+      "id": "wd-Q98593851",
+      "title": "Gyenpren Festival",
+      "kind": "festival",
+      "cityIds": [
+        "nkawkaw-ghana"
+      ],
+      "month": 6,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98593851",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q6312134",
+      "title": "June 2029 lunar eclipse",
+      "kind": "sky",
+      "cityIds": [],
+      "month": 6,
+      "date": "2029-06-26",
+      "recurring": false,
+      "tags": [
+        "eclipse",
+        "lunar-eclipse",
+        "total-lunar-eclipse"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q6312134",
+      "feed": "eclipses"
+    },
+    {
+      "id": "wd-Q218663",
+      "title": "Sannō Matsuri",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan"
+      ],
+      "month": 6,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "tenka-matsuri",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q218663",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q98594475",
+      "title": "Sungweh Festival",
+      "kind": "festival",
+      "cityIds": [
+        "bondoukou-c-te-d-ivoire"
+      ],
+      "month": 6,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98594475",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q1026682",
+      "title": "Calgary Stampede",
+      "kind": "festival",
+      "cityIds": [
+        "calgary-canada"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1026682",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q473423",
+      "title": "Festival d'Avignon",
+      "kind": "festival",
+      "cityIds": [
+        "avignon-france"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q473423",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q2425969",
+      "title": "Ghent Festivities",
+      "kind": "festival",
+      "cityIds": [
+        "gent-belgium"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "folk-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2425969",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q979873",
+      "title": "Gion Matsuri",
+      "kind": "festival",
+      "cityIds": [
+        "kyoto-japan"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "goryo-e",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q979873",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q1749262",
+      "title": "Hakata Gion Yamakasa Festival",
+      "kind": "festival",
+      "cityIds": [
+        "fukuoka-japan"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1749262",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q12874",
+      "title": "Les Santes",
+      "kind": "festival",
+      "cityIds": [
+        "matar-spain"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "patronal-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q12874",
+      "feed": "festivities"
+    },
+    {
+      "title": "Naadam",
+      "kind": "festival",
+      "cityIds": [
+        "ulaanbaatar-mongolia",
+        "erdenet-mongolia",
+        "arvaikheer-mongolia"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q721133",
+      "feed": "national-festivities",
+      "id": "wd-Q721133",
+      "month": 7,
+      "recurring": true
+    },
+    {
+      "title": "Qixi Festival",
+      "kind": "festival",
+      "cityIds": [
+        "beijing-china",
+        "shanghai-china",
+        "guangzhou-china",
+        "shenzhen-china"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q13423122",
+      "feed": "national-festivities",
+      "id": "wd-Q13423122",
+      "month": 7,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q3577545",
+      "title": "Solar eclipse of July 22, 2028",
+      "kind": "eclipse",
+      "cityIds": [
+        "canberra-australia"
+      ],
+      "month": 7,
+      "date": "2028-07-22",
+      "recurring": false,
+      "tags": [
+        "eclipse",
+        "solar-eclipse",
+        "total-solar-eclipse"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3577545",
+      "feed": "eclipses"
+    },
+    {
+      "id": "wd-Q3119229",
+      "title": "Sumidagawa Fireworks Festival",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan"
+      ],
+      "month": 7,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "fireworks-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3119229",
+      "feed": "festivities"
+    },
+    {
+      "title": "Tanabata",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan",
+        "saka-japan",
+        "yokohama-japan",
+        "nagoya-japan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "japanese-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1193996",
+      "feed": "national-festivities",
+      "id": "wd-Q1193996",
+      "month": 7,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q4701224",
+      "title": "Akita Kantō",
+      "kind": "festival",
+      "cityIds": [
+        "akita-japan"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q4701224",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q862407",
+      "title": "Aomori Nebuta Matsuri",
+      "kind": "festival",
+      "cityIds": [
+        "aomori-japan"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "nebuta",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q862407",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q4120352",
+      "title": "Bristol International Balloon Fiesta",
+      "kind": "festival",
+      "cityIds": [
+        "bristol-united-kingdom"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "hot-air-balloon-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q4120352",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q25112794",
+      "title": "Flower Carpet of Brussels",
+      "kind": "festival",
+      "cityIds": [
+        "brussels-belgium"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "flower-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q25112794",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q11372403",
+      "title": "Goshogawara Tachineputa Festival",
+      "kind": "festival",
+      "cityIds": [
+        "aomori-japan"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "nebuta"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q11372403",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q3302580",
+      "title": "Great Week of Bilbao",
+      "kind": "festival",
+      "cityIds": [
+        "bilbao-spain"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3302580",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q6518542",
+      "title": "Jingu Fireworks Festival",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "fireworks-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q6518542",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q10869430",
+      "title": "Kōenji Awa Odori",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10869430",
+      "feed": "festivities"
+    },
+    {
+      "title": "Krishna Janmashtami",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "dhaka-bangladesh",
+        "chittagong-bangladesh",
+        "khulna-bangladesh",
+        "rajshahi-bangladesh",
+        "kathmandu-nepal",
+        "hetauda-nepal",
+        "pokhara-nepal",
+        "biratnagar-nepal"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q430574",
+      "feed": "national-festivities",
+      "id": "wd-Q430574",
+      "month": 8,
+      "months": [
+        8,
+        9
+      ],
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q5358393",
+      "title": "Qingdao International Beer Festival",
+      "kind": "festival",
+      "cityIds": [
+        "qingdao-china"
+      ],
+      "month": 8,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5358393",
+      "feed": "festivities"
+    },
+    {
+      "title": "Raksha Bandhan",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10266",
+      "feed": "national-festivities",
+      "id": "wd-Q10266",
+      "month": 8,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q3577554",
+      "title": "Solar eclipse of August 2, 2027",
+      "kind": "eclipse",
+      "cityIds": [
+        "isna-egypt",
+        "luxor-egypt",
+        "cairo-egypt"
+      ],
+      "month": 8,
+      "date": "2027-08-02",
+      "recurring": false,
+      "tags": [
+        "eclipse",
+        "solar-eclipse",
+        "total-solar-eclipse"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3577554",
+      "feed": "eclipses"
+    },
+    {
+      "id": "wd-Q98685112",
+      "title": "Dumba Festival",
+      "kind": "festival",
+      "cityIds": [
+        "wa-ghana"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98685112",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q1130684",
+      "title": "Feast of San Gennaro",
+      "kind": "festival",
+      "cityIds": [
+        "jersey-city-united-states"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1130684",
+      "feed": "festivities"
+    },
+    {
+      "title": "Ganesh Chaturthi",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q929250",
+      "feed": "national-festivities",
+      "id": "wd-Q929250",
+      "month": 9,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q21003218",
+      "title": "Igogo festival",
+      "kind": "festival",
+      "cityIds": [
+        "owo-nigeria"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q21003218",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q6416609",
+      "title": "Kishiwada Danjiri Matsuri",
+      "kind": "festival",
+      "cityIds": [
+        "k-be-japan"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "danjiri-matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q6416609",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q1563437",
+      "title": "Leskovac Grill Festival",
+      "kind": "festival",
+      "cityIds": [
+        "ni-serbia"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "food-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1563437",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q4158202",
+      "title": "Moscow anniversary",
+      "kind": "festival",
+      "cityIds": [
+        "moscow-russia"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "day-of-the-town"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q4158202",
+      "feed": "festivities"
+    },
+    {
+      "id": "aurora-season-north",
+      "title": "Northern lights season",
+      "kind": "sky",
+      "cityIds": [
+        "aasiaat-greenland",
+        "akureyri-iceland",
+        "alstahaug-norway",
+        "alta-norway",
+        "ambler-united-states",
+        "amderma-russia",
+        "anaktuvuk-pass-united-states",
+        "andenes-norway",
+        "apapelgino-russia",
+        "apatity-russia",
+        "arctic-village-united-states",
+        "arvidsjaur-sweden",
+        "atqasuk-united-states",
+        "b-tsfjord-norway",
+        "baker-lake-canada",
+        "barter-island-united-states",
+        "berlev-g-norway",
+        "bod-norway",
+        "bovanenkovo-russia",
+        "br-nn-y-norway",
+        "cambridge-bay-canada",
+        "cape-lisburne-united-states",
+        "cherskiy-russia",
+        "chokurdah-russia",
+        "churchill-canada",
+        "coral-harbour-canada",
+        "dawson-city-canada",
+        "deadhorse-united-states",
+        "deering-united-states",
+        "egilssta-ir-iceland",
+        "enontekio-finland",
+        "evenes-norway",
+        "fairbanks-united-states",
+        "flor-norway",
+        "fort-chipewyan-canada",
+        "fort-mcmurray-canada",
+        "fort-nelson-canada",
+        "fort-simpson-canada",
+        "fort-smith-canada",
+        "fort-yukon-united-states",
+        "g-llivare-sweden",
+        "galena-united-states",
+        "goose-bay-canada",
+        "gr-msey-sandv-k-iceland",
+        "gulkana-united-states",
+        "h-fn-iceland",
+        "hadsel-norway",
+        "haines-united-states",
+        "hammerfest-norway",
+        "hay-river-canada",
+        "high-level-canada",
+        "honningsv-g-norway",
+        "huslia-united-states",
+        "ilulissat-greenland",
+        "inuvik-canada",
+        "iqaluit-canada",
+        "island-lake-canada",
+        "ivalo-finland",
+        "kandalaksha-russia",
+        "kangerlussuaq-greenland",
+        "kasabonika-canada",
+        "kemi-tornio-finland",
+        "khatanga-russia",
+        "kiana-united-states",
+        "kirkenes-norway",
+        "kiruna-sweden",
+        "kittil-finland",
+        "kotzebue-united-states",
+        "kulusuk-greenland",
+        "kuujjuaq-canada",
+        "kuujjuarapik-canada",
+        "kuusamo-finland",
+        "kvernberget-norway",
+        "la-grande-rivi-re-canada",
+        "la-ronge-canada",
+        "lakselv-norway",
+        "leknes-norway",
+        "lesund-norway",
+        "longyearbyen-norway",
+        "lule-sweden",
+        "lycksele-sweden",
+        "lynn-lake-canada",
+        "m-lselv-norway",
+        "mcgrath-united-states",
+        "mehamn-norway",
+        "mo-i-rana-norway",
+        "mosj-en-norway",
+        "murmansk-russia",
+        "neerlerit-inaat-greenland",
+        "nome-united-states",
+        "norman-wells-canada",
+        "northway-united-states",
+        "nuiqsut-united-states",
+        "nuuk-greenland",
+        "oulu-finland",
+        "peace-river-canada",
+        "pituffik-greenland",
+        "point-lay-united-states",
+        "points-north-landing-canada",
+        "puvirnituq-canada",
+        "qaanaaq-greenland",
+        "qaqortoq-greenland",
+        "r-norway",
+        "r-ros-norway",
+        "r-rvik-norway",
+        "rankin-inlet-canada",
+        "resolute-bay-canada",
+        "reykjav-k-iceland",
+        "rland-norway",
+        "rovaniemi-finland",
+        "rsta-norway",
+        "ruby-united-states",
+        "s-rkjosen-norway",
+        "sabetta-russia",
+        "safj-r-ur-iceland",
+        "sanirajak-canada",
+        "saskylakh-russia",
+        "schefferville-canada",
+        "severomorsk-russia",
+        "sisimiut-greenland",
+        "skellefte-sweden",
+        "stersund-sweden",
+        "stony-rapids-canada",
+        "svolv-r-norway",
+        "thompson-canada",
+        "tiksi-russia",
+        "troms-norway",
+        "trondheim-norway",
+        "unalakleet-united-states",
+        "utopia-creek-united-states",
+        "utqia-vik-united-states",
+        "v-gar-faroe-islands",
+        "vads-norway",
+        "valdez-united-states",
+        "vard-norway",
+        "vilhelmina-sweden",
+        "vopnafj-r-ur-iceland",
+        "wabush-canada",
+        "wainwright-united-states",
+        "watson-lake-canada",
+        "whitehorse-canada",
+        "yellowknife-canada"
+      ],
+      "month": 9,
+      "months": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "recurring": true,
+      "tags": [
+        "aurora",
+        "northern-lights",
+        "sky"
+      ],
+      "note": "Geomagnetic latitude 62 degrees or more, in the months with long dark nights.",
+      "source": "meridian",
+      "feed": "aurora"
+    },
+    {
+      "id": "wd-Q25052676",
+      "title": "Ohum Festival",
+      "kind": "festival",
+      "cityIds": [
+        "nkawkaw-ghana"
+      ],
+      "month": 9,
+      "months": [
+        9,
+        10
+      ],
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q25052676",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q102400",
+      "title": "Oktoberfest",
+      "kind": "festival",
+      "cityIds": [
+        "munich-germany"
+      ],
+      "month": 9,
+      "months": [
+        9,
+        10
+      ],
+      "recurring": true,
+      "tags": [
+        "festival",
+        "folk-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q102400",
+      "feed": "festivities"
+    },
+    {
+      "title": "Onam",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "cultural-event",
+        "harvest-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1969250",
+      "feed": "national-festivities",
+      "id": "wd-Q1969250",
+      "month": 9,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q19009993",
+      "title": "Pontevedra Feira Franca",
+      "kind": "festival",
+      "cityIds": [
+        "vigo-spain"
+      ],
+      "month": 9,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "renaissance-fair"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q19009993",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q98537057",
+      "title": "Boaram Festival",
+      "kind": "festival",
+      "cityIds": [
+        "bawku-ghana"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q98537057",
+      "feed": "festivities"
+    },
+    {
+      "title": "Diwali",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10244",
+      "feed": "national-festivities",
+      "id": "wd-Q10244",
+      "month": 10,
+      "months": [
+        10,
+        11
+      ],
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "title": "Durga Puja",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "dhaka-bangladesh",
+        "chittagong-bangladesh",
+        "khulna-bangladesh",
+        "rajshahi-bangladesh"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "season",
+        "religious-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1145922",
+      "feed": "national-festivities",
+      "id": "wd-Q1145922",
+      "month": 10,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q19570758",
+      "title": "Godigbe festival",
+      "kind": "festival",
+      "cityIds": [
+        "ho-ghana"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q19570758",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q1711348",
+      "title": "Goychay Pomegranate Festival",
+      "kind": "festival",
+      "cityIds": [
+        "gabala-azerbaijan"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1711348",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q114712",
+      "title": "Nagasaki Kunchi",
+      "kind": "festival",
+      "cityIds": [
+        "nagasaki-japan"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "kunchi"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q114712",
+      "feed": "festivities"
+    },
+    {
+      "title": "Navratri",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10269",
+      "feed": "national-festivities",
+      "id": "wd-Q10269",
+      "month": 10,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "id": "wd-Q22081661",
+      "title": "Ofala Festival",
+      "kind": "festival",
+      "cityIds": [
+        "onitsha-nigeria"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "cultural-festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q22081661",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q3358839",
+      "title": "Royal National Mod",
+      "kind": "festival",
+      "cityIds": [
+        "dundee-united-kingdom"
+      ],
+      "month": 10,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q3358839",
+      "feed": "festivities"
+    },
+    {
+      "title": "Vijayadashami",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q10274",
+      "feed": "national-festivities",
+      "id": "wd-Q10274",
+      "month": 10,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "title": "Chhath Parwa",
+      "kind": "festival",
+      "cityIds": [
+        "new-delhi-india",
+        "mumbai-india",
+        "kolkata-india",
+        "chennai-india",
+        "kathmandu-nepal",
+        "hetauda-nepal",
+        "pokhara-nepal",
+        "biratnagar-nepal"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "religious-holiday",
+        "public-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2671645",
+      "feed": "national-festivities",
+      "id": "wd-Q2671645",
+      "month": 11,
+      "recurring": true,
+      "note": "Month is approximate: the festival follows a lunar calendar."
+    },
+    {
+      "title": "Day of the Dead",
+      "kind": "festival",
+      "cityIds": [
+        "mexico-city-mexico",
+        "guadalajara-mexico",
+        "monterrey-mexico",
+        "puebla-mexico"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "religious-holiday"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q309256",
+      "feed": "national-festivities",
+      "id": "wd-Q309256",
+      "month": 11,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q5287972",
+      "title": "Dodoleglime festival",
+      "kind": "festival",
+      "cityIds": [
+        "ho-ghana"
+      ],
+      "month": 11,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5287972",
+      "feed": "festivities"
+    },
+    {
+      "title": "Guy Fawkes Night",
+      "kind": "festival",
+      "cityIds": [
+        "london-united-kingdom",
+        "birmingham-united-kingdom",
+        "manchester-united-kingdom",
+        "leeds-united-kingdom"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q844844",
+      "feed": "national-festivities",
+      "id": "wd-Q844844",
+      "month": 11,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q5877165",
+      "title": "Hogbetsotso festival",
+      "kind": "festival",
+      "cityIds": [
+        "ho-ghana"
+      ],
+      "month": 11,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5877165",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q6421430",
+      "title": "Kloyosikplem festival",
+      "kind": "festival",
+      "cityIds": [
+        "koforidua-ghana"
+      ],
+      "month": 11,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q6421430",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q7417778",
+      "title": "Sangai Festival",
+      "kind": "festival",
+      "cityIds": [
+        "imphal-india"
+      ],
+      "month": 11,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q7417778",
+      "feed": "festivities"
+    },
+    {
+      "title": "Shichi-Go-San",
+      "kind": "festival",
+      "cityIds": [
+        "tokyo-japan",
+        "saka-japan",
+        "yokohama-japan",
+        "nagoya-japan"
+      ],
+      "tags": [
+        "festival",
+        "country-wide",
+        "rite-of-passage"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1072387",
+      "feed": "national-festivities",
+      "id": "wd-Q1072387",
+      "month": 11,
+      "recurring": true
+    },
+    {
+      "id": "wd-Q11596116",
+      "title": "Chichibu Night Festival",
+      "kind": "festival",
+      "cityIds": [
+        "kawagoe-japan"
+      ],
+      "month": 12,
+      "recurring": true,
+      "tags": [
+        "festival",
+        "reisai",
+        "matsuri"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q11596116",
+      "feed": "festivities"
+    },
+    {
+      "id": "wd-Q130746489",
+      "title": "Ijakadi Festival",
+      "kind": "festival",
+      "cityIds": [
+        "oshogbo-nigeria"
+      ],
+      "month": 12,
+      "recurring": true,
+      "tags": [
+        "festival"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q130746489",
+      "feed": "festivities"
+    },
+    {
+      "title": "Kwanzaa",
+      "kind": "festival",
+      "cityIds": [
+        "new-york-united-states",
+        "los-angeles-united-states",
+        "chicago-united-states"
+      ],
+      "tags": [
+        "festival",
+        "country-wide"
+      ],
+      "source": "wikidata",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q746851",
+      "feed": "national-festivities",
+      "id": "wd-Q746851",
+      "month": 12,
+      "months": [
+        12,
+        1
+      ],
+      "recurring": true
+    }
+  ],
+  "attemptedAt": "2026-12-09T22:12:56.941Z",
+  "fetchedAt": "2026-12-09T22:12:56.941Z"
+}

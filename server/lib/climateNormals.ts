@@ -8,7 +8,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { getDataPath } from "./paths.js";
-import { climateYear, comfortScore, weeklyComfortBreakdown, WEEKS_PER_MONTH } from "../../src/lib/comfort.js";
+import { climateYear, comfortScore, weeklyComfortBreakdown, WEEKS_PER_MONTH, type ComfortOptions } from "../../src/lib/comfort.js";
 
 export const CELL_DEG = 0.25;
 export const WEEKS = 52;
@@ -166,7 +166,7 @@ export function encodeWeekly(temp: DailyValue[], rain: DailyValue[], pm25?: Dail
 
 // ── decoding ──────────────────────────────────────────────────────────────
 
-export function decodeMonths(cell: ClimateCell | undefined): Array<{ score: number; tempC: number; precipMm: number; pm25?: number; sunH?: number }> | null {
+export function decodeMonths(cell: ClimateCell | undefined, opts?: ComfortOptions): Array<{ score: number; tempC: number; precipMm: number; pm25?: number; sunH?: number }> | null {
   const m = cell?.m;
   if (!m || m.t.length !== 12 || m.p.length !== 12) return null;
   const year = climateYear(m.t.map((t, i) => ({ tempC: t / 10, precipMm: m.p[i] })));
@@ -177,7 +177,7 @@ export function decodeMonths(cell: ClimateCell | undefined): Array<{ score: numb
     const pm25 = typeof a === "number" ? a / 10 : undefined;
     const s = m.s?.[i];
     const sunH = typeof s === "number" ? s / 10 : undefined;
-    return { score: comfortScore(tempC, precipMm, pm25, year, sunH), tempC, precipMm, ...(pm25 !== undefined ? { pm25 } : {}), ...(sunH !== undefined ? { sunH } : {}) };
+    return { score: comfortScore(tempC, precipMm, pm25, year, sunH, opts), tempC, precipMm, ...(pm25 !== undefined ? { pm25 } : {}), ...(sunH !== undefined ? { sunH } : {}) };
   });
 }
 

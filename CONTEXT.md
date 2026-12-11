@@ -109,6 +109,20 @@ An alike place with clearly less of it than a Source, linked to the Source it mo
 ("a lighter Venice"), with what it lacks and what it offers instead (cheaper, fewer visitors).
 _Avoid_: copy, knock-off, dupe
 
+**Spot** (ADR 0027):
+A natural place worth a detour (a glacier, a fjord, a dune field), marked on the globe by its own
+coordinates (`data/spots.json`). Standalone: not a City and keyed on none; its Comfort Index comes from
+its own climate cell, and a cell not fetched yet is "no data". Each has a Landscape, best months and a
+line on why. A trip stop lists the spots visited from it; "near" a city is worked out from distance,
+never stored. The Atlas wishlist's spot is a SpotRef: just a name and coordinates beside its city.
+_Avoid_: place, location, attraction, point of interest
+
+**Landscape**:
+What kind of land a Spot is: mountains, lakes, falls, fjords, glaciers, coast, islands, reefs, desert,
+canyons, rocks or wildlife. Coast, reefs and islands are water spots: their Comfort Index does not hold humid
+heat against them (full temperature marks up to a 28°C mean, ADR 0028).
+_Avoid_: category, type
+
 ### Trips and booking
 
 **Trip**:

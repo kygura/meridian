@@ -1,6 +1,7 @@
 // Nightly incremental climate backfill (ADR 0014). Once a day, at CLIMATE_JOB_HOUR_UTC, fills the
 // next gaps in the climate normals (missing cells first, then the oldest) within a per-run budget
-// of weighted Open-Meteo calls, saving each cell to the document store as it lands.
+// of weighted Open-Meteo calls, saving each cell to the document store as it lands. Spot cells
+// (ADR 0027) are planned first.
 //
 //   CLIMATE_JOB=off              disable the job (default: on, except under tests)
 //   CLIMATE_JOB_HOUR_UTC=3       hour of day to run
@@ -9,6 +10,7 @@
 
 import { getCities, loadCities } from "./cities.js";
 import { planBackfill, runBackfill, type BackfillResult } from "./climateBackfill.js";
+import { spotPlaces } from "./spots.js";
 import { climateCells, climateCoverage, hydrateClimateRuntime, loadSeasonality, saveRuntimeClimateCell } from "./seasonality.js";
 
 let running = false;
@@ -30,7 +32,9 @@ export async function runClimateJobOnce(opts: { budget?: number; maxCells?: numb
   try {
     loadCities();
     await hydrateClimateRuntime();
-    const plan = planBackfill(getCities(), climateCells(), { seedIds: new Set(Object.keys(loadSeasonality().cities)) });
+    // Spots (ADR 0027) go first: there are few, and a new one would otherwise wait behind thousands of cities.
+    const spots = spotPlaces();
+    const plan = planBackfill([...getCities(), ...spots], climateCells(), { seedIds: new Set(Object.keys(loadSeasonality().cities)), firstIds: new Set(spots.map((s) => s.id)) });
     const result = await runBackfill({
       plan,
       runBudget: opts.budget ?? climateJobBudget(),

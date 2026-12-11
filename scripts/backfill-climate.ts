@@ -1,5 +1,5 @@
 // Backfills data/climate-normals.json (monthly PM2.5 and sunshine, weekly normals, and fresh monthly
-// weather) for every city in the dataset, one 0.25 degree climate cell at a time.
+// weather) for every city and spot in the dataset, one 0.25 degree climate cell at a time.
 //
 //   npm run backfill:climate                       # fill as much as the quota allows, then stop
 //   npm run backfill:climate -- --wait             # sleep through hourly/daily limits and keep going
@@ -17,6 +17,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
 import { dirname } from "path";
 import { loadCities, getCities } from "../server/lib/cities.ts";
 import { getDataPath } from "../server/lib/paths.ts";
+import { spotPlaces } from "../server/lib/spots.ts";
 import {
   AIR_WEIGHT,
   AIR_WINDOW,
@@ -66,7 +67,9 @@ function seedIds(): Set<string> {
 
 async function main() {
   loadCities();
-  const cities = getCities();
+  // Spots (ADR 0027) keep their own climate: their cells join the plan as population-0 places,
+  // so a cell a city shares is never fetched twice and a remote one (Antarctica) still gets filled.
+  const cities = [...getCities(), ...spotPlaces()];
   const file = load();
   file.weatherWindow = WEATHER_WINDOW;
   file.airWindow = AIR_WINDOW;

@@ -93,6 +93,8 @@ const nodeSchema = baseNodeSchema.extend({
   activities: z.array(activitySchema).max(200).optional(),
   notes: z.string().max(4000).optional(),
   travel: legPlanSchema.optional(),
+  /** Spots visited from this stop (ADR 0027). */
+  spotIds: z.array(z.string().regex(/^[a-z0-9-]{1,80}$/)).max(50).optional(),
 });
 
 export const tripInputSchema = z.object({

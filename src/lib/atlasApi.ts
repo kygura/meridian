@@ -3,7 +3,7 @@
 // The shapes mirror server/lib/atlas (service.ts, schemas.ts); the server is the source of truth.
 
 import { jfetch } from "./journalApi";
-import type { Trip } from "../types";
+import type { SpotRef, Trip } from "../types";
 
 export type OriginSource = "rotation-current" | "rotation-next" | "rotation-home" | "fallback";
 export type RunMode = "scan" | "discover" | "research";
@@ -88,11 +88,8 @@ export interface Watch {
   chatId?: string;
 }
 
-export interface Spot {
-  name: string;
-  lat: number;
-  lng: number;
-}
+/** Where a scouted entry's exact place is: the shared SpotRef (ADR 0027). */
+export type Spot = SpotRef;
 
 export interface WishlistPlace {
   cityId: string;

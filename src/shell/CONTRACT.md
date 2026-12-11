@@ -25,6 +25,8 @@ own directory, or ask for it.
 | `src/screens/world/**` | world agent | |
 | `src/screens/ask/**` | ask agent | `AskPanel.tsx`. |
 
+Spots (ADR 0027) reach into two owned areas: the `ov-spots` layer in `src/screens/map/overlays.ts` and `MapScreen.tsx`, and `src/screens/trips/upcoming/StopSpots.tsx` (+ `.css`) mounted from `StopList.tsx`. Data and helpers are in `src/lib/spots.ts`.
+
 `src/lib/*` logic, `src/types.ts`, `src/store.ts` and `server/**` stay as they are. The old
 `src/components/**`, `src/pages/**`, `src/index.css` and the old booking/journal/seasonality
 stylesheets have been deleted, and Tailwind is no longer used (no config, no PostCSS plugin).

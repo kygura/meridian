@@ -100,6 +100,43 @@ export interface MonthSpan {
   end: number; // 1-12
 }
 
+/** What kind of land a Spot is (ADR 0027). */
+export type Landscape =
+  | "mountains"
+  | "lakes"
+  | "falls"
+  | "fjords"
+  | "glaciers"
+  | "coast"
+  | "islands"
+  | "reefs"
+  | "desert"
+  | "canyons"
+  | "rocks"
+  | "wildlife";
+
+/**
+ * A natural place worth a detour, marked on the globe by its own coordinates (ADR 0027).
+ * Standalone: not a City and keyed on none. Its comfort comes from its own climate cell.
+ * A trip stop can list the spots visited from it (TripNode.spotIds).
+ */
+export interface Spot {
+  id: string;
+  name: string;
+  /** ISO 3166-1 alpha-2; AQ for Antarctica. */
+  country: string;
+  lat: number;
+  lng: number;
+  landscape: Landscape;
+  /** When it is at its best, with no year. Several spans when there are two seasons. */
+  bestMonths: MonthSpan[];
+  /** One line on why it is here. */
+  why: string;
+}
+
+/** Just where a spot is: what the Atlas wishlist keeps beside its city. */
+export type SpotRef = Pick<Spot, "name" | "lat" | "lng">;
+
 export interface TripNode {
   cityId: string;
   name: string;
@@ -116,6 +153,8 @@ export interface TripNode {
   notes?: string;
   /** How you get to this stop: transport mode and a booking recorded by hand. */
   travel?: LegPlan;
+  /** Spots (ADR 0027) visited from this stop, in the order chosen. */
+  spotIds?: string[];
 }
 
 export interface TripEstimate {

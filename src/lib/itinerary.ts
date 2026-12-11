@@ -457,7 +457,7 @@ export function cleanLegPlan(v: unknown): LegPlan | undefined {
   return plan.mode || plan.booked ? plan : undefined;
 }
 
-export type NodeItinerary = Pick<TripNode, "arrive" | "depart" | "lodging" | "activities" | "notes" | "travel">;
+export type NodeItinerary = Pick<TripNode, "arrive" | "depart" | "lodging" | "activities" | "notes" | "travel" | "spotIds">;
 
 /** The itinerary fields of a stop, validated. Unknown or malformed parts are dropped, not repaired. */
 export function cleanNodeItinerary(v: unknown): NodeItinerary {
@@ -473,7 +473,15 @@ export function cleanNodeItinerary(v: unknown): NodeItinerary {
     activities: activities.length ? activities : undefined,
     notes: str(o.notes, 4000),
     travel: cleanLegPlan(o.travel),
+    spotIds: cleanSpotIds(o.spotIds),
   });
+}
+
+/** Spot ids (ADR 0027) as stored: slugs, deduped, at most 50. Ids the dataset no longer has are kept; readers skip them. */
+function cleanSpotIds(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const ids = [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9-]{1,80}$/.test(x)))].slice(0, 50);
+  return ids.length ? ids : undefined;
 }
 
 export function cleanTravellers(v: unknown): number | undefined {
