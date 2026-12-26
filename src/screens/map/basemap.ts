@@ -177,7 +177,7 @@ export function buildStyle(
   };
   // Each coast layer comes in three: the simplified outline below DETAIL_ZOOM, the full 1:50m one
   // from it, and the 1:10m cells from HI_ZOOM (only when the caller loads them; see
-  // loadDetailCoast and loadDetailTiles, which stops the 1:50m tier at HI_ZOOM once cells arrive).
+  // loadDetailCoast and loadDetailTiles, which hides the 1:50m tier past HI_ZOOM while the cells cover the view).
   const split = (id: string, max: number | undefined, make: (id: string, source: string) => maplibregl.LayerSpecification) => {
     if (!detailCoast) return [{ ...make(id, "land-outline"), ...(max ? { maxzoom: max } : {}) } as maplibregl.LayerSpecification];
     return [

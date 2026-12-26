@@ -13,8 +13,15 @@ const BASE = `${ORIGIN}/geo/hi`;
 
 /** Sources the style declares for the cells (buildStyle with detailCoast). */
 export const HI_SOURCES = { land: "countries-hi", coast: "hi-coast", borders: "hi-borders" } as const;
-/** 1:50m layers that hand over to the cells at HI_ZOOM once the first cell has arrived. */
-export const LO_LAYERS = ["land", "borders", "borders-disputed", "coast-hi", "waterline-outer-hi", "waterline-inner-hi"];
+/** 1:50m layers hidden past HI_ZOOM while the cells cover the view: [id, opacity property, usual opacity]. */
+export const LO_LAYERS: [string, "fill-opacity" | "line-opacity", number][] = [
+  ["land", "fill-opacity", 1],
+  ["borders", "line-opacity", 1],
+  ["borders-disputed", "line-opacity", 0.8],
+  ["coast-hi", "line-opacity", 1],
+  ["waterline-outer-hi", "line-opacity", 1],
+  ["waterline-inner-hi", "line-opacity", 1],
+];
 
 type FC = GeoJSON.FeatureCollection;
 interface Cell {
@@ -91,17 +98,17 @@ export function smoothFeature(f: GeoJSON.Feature, cell: number, keep: Set<string
 }
 
 /**
- * Cell keys ("x_y", x and y in cell units) covering a lng/lat box, one cell of margin around it so
- * a short pan finds its neighbours loaded. West may exceed east across the antimeridian.
+ * Cell keys ("x_y", x and y in cell units) covering a lng/lat box, by default with one cell of margin
+ * around it so a short pan finds its neighbours loaded. West may exceed east across the antimeridian.
  */
-export function cellsFor([w, s, e, n]: [number, number, number, number], cell = 10): string[] {
+export function cellsFor([w, s, e, n]: [number, number, number, number], cell = 10, margin = 1): string[] {
   const cols = 360 / cell;
-  let x0 = Math.floor(w / cell) - 1;
-  let x1 = Math.floor(e / cell) + 1;
+  let x0 = Math.floor(w / cell) - margin;
+  let x1 = Math.floor(e / cell) + margin;
   if (x1 < x0) x1 += cols;
   if (x1 - x0 >= cols) [x0, x1] = [-cols / 2, cols / 2 - 1];
-  const y0 = Math.max(-90 / cell, Math.floor(s / cell) - 1);
-  const y1 = Math.min(90 / cell - 1, Math.floor(n / cell) + 1);
+  const y0 = Math.max(-90 / cell, Math.floor(s / cell) - margin);
+  const y1 = Math.min(90 / cell - 1, Math.floor(n / cell) + margin);
   const out: string[] = [];
   for (let x = x0; x <= x1; x++) {
     const wx = ((((x + cols / 2) % cols) + cols) % cols) - cols / 2;
@@ -113,9 +120,10 @@ export function cellsFor([w, s, e, n]: [number, number, number, number], cell = 
 /**
  * Keep the 1:10m sources filled for the view while the map is at HI_ZOOM - 0.5 or closer.
  * Land goes to `onLand` (the caller tints it like the 1:50m countries and sets HI_SOURCES.land);
- * coast and borders are set here. The 1:50m layers stop at HI_ZOOM after the first cell lands;
- * until then (or if no cell can be fetched) they keep drawing at every zoom. Returns a function
- * that stops.
+ * coast and borders are set here. The 1:50m layers are hidden only while the cells for the whole
+ * view are on screen, and come back on any move that leaves them, so land never blinks to water.
+ * They are hidden by opacity, not zoom range: that keeps their tiles loaded, ready to show again.
+ * Returns a function that stops.
  */
 export function loadDetailTiles(
   map: maplibregl.Map,
@@ -129,12 +137,43 @@ export function loadDetailTiles(
   const land: GeoJSON.Feature[] = [];
   const coast: GeoJSON.Feature[] = [];
   const borders: GeoJSON.Feature[] = [];
-  let handedOver = false;
+  const arrived = new Set<string>();
+  /** The land source has yet to take the latest cells (the caller tints and sets them). */
+  let landPending = false;
+  let covered = false;
+
+  const setCovered = (next: boolean) => {
+    if (covered === next) return;
+    covered = next;
+    for (const [id, prop, usual] of LO_LAYERS) {
+      if (!map.getLayer(id)) continue;
+      // Switch at once: a fade back in would show water.
+      map.setPaintProperty(id, `${prop}-transition`, { duration: 0 });
+      map.setPaintProperty(id, prop, next ? ["step", ["zoom"], usual, HI_ZOOM, 0] : usual);
+    }
+  };
+  const viewCells = (margin: number) => {
+    const b = map.getBounds();
+    return cellsFor([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], index.cell, margin).filter((k) => cells.has(k));
+  };
+  const viewArrived = () => map.getZoom() >= HI_ZOOM && viewCells(0).every((k) => arrived.has(k));
+  const onMove = () => {
+    if (covered && !viewArrived()) setCovered(false);
+  };
+  // Idle: every tile in view is drawn, so the 1:10m land is really there.
+  const onIdle = () => {
+    if (!landPending && arrived.size > 0 && viewArrived()) setCovered(true);
+  };
+  const onSourceData = (e: maplibregl.MapSourceDataEvent) => {
+    if (e.sourceId === HI_SOURCES.land && e.sourceDataType === "content") landPending = false;
+  };
 
   const getJson = <T>(url: string): Promise<T> => fetchFn(url).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`${url}: ${r.status}`))));
 
-  const add = (c: Cell) => {
+  const add = (key: string, c: Cell) => {
     if (stopped) return;
+    arrived.add(key);
+    landPending = true;
     const keep = sharedVertices(c.land.features);
     const sm = (f: GeoJSON.Feature) => smoothFeature(f, index.cell, keep);
     land.push(...c.land.features.map(sm));
@@ -143,28 +182,29 @@ export function loadDetailTiles(
     (map.getSource(HI_SOURCES.coast) as maplibregl.GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: coast });
     (map.getSource(HI_SOURCES.borders) as maplibregl.GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: borders });
     onLand({ type: "FeatureCollection", features: land });
-    if (!handedOver) {
-      handedOver = true;
-      for (const id of LO_LAYERS) if (map.getLayer(id)) map.setLayerZoomRange(id, map.getLayer(id)!.minzoom ?? 0, HI_ZOOM);
-    }
   };
 
   const check = () => {
     if (stopped || map.getZoom() < HI_ZOOM - 0.5) return;
-    const b = map.getBounds();
-    for (const key of cellsFor([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], index.cell)) {
-      if (!cells.has(key) || requested.has(key)) continue;
+    for (const key of viewCells(1)) {
+      if (requested.has(key)) continue;
       requested.add(key);
       // A failed cell is left to retry on the next move.
-      getJson<Cell>(`${BASE}/${key}.json?v=${index.v}`).then(add, () => requested.delete(key));
+      getJson<Cell>(`${BASE}/${key}.json?v=${index.v}`).then((c) => add(key, c), () => requested.delete(key));
     }
   };
 
   map.on("moveend", check);
+  map.on("move", onMove);
+  map.on("idle", onIdle);
+  map.on("sourcedata", onSourceData);
   if (map.loaded()) check();
   else map.once("load", check);
   return () => {
     stopped = true;
     map.off("moveend", check);
+    map.off("move", onMove);
+    map.off("idle", onIdle);
+    map.off("sourcedata", onSourceData);
   };
 }
