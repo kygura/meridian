@@ -7,9 +7,9 @@ const fc = (n: number) => ({
 });
 
 function fakeMap(zoom: number, bounds: [number, number, number, number]) {
-  const handlers: Record<string, (() => void)[]> = {};
+  const handlers: Record<string, ((e?: unknown) => void)[]> = {};
   const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
-  const ranges: Record<string, [number, number]> = {};
+  const paint: Record<string, unknown> = {};
   const map = {
     zoom,
     bounds,
@@ -21,14 +21,16 @@ function fakeMap(zoom: number, bounds: [number, number, number, number]) {
     off: (e: string, f: () => void) => (handlers[e] = (handlers[e] ?? []).filter((g) => g !== f)),
     getSource: (id: string) => (sources[id] ??= { setData: vi.fn() }),
     getLayer: (id: string) => ({ id, minzoom: 0 }),
-    setLayerZoomRange: (id: string, min: number, max: number) => (ranges[id] = [min, max]),
+    setPaintProperty: (id: string, prop: string, v: unknown) => (paint[`${id}.${prop}`] = v),
+    fire: (e: string, data?: unknown) => (handlers[e] ?? []).forEach((f) => f(data)),
     moveTo: (z: number, b: [number, number, number, number]) => {
       map.zoom = z;
       map.bounds = b;
-      for (const f of handlers.moveend ?? []) f();
+      map.fire("move");
+      map.fire("moveend");
     },
   };
-  return { map, sources, ranges };
+  return { map, sources, paint };
 }
 
 describe("cellsFor", () => {
@@ -93,7 +95,7 @@ describe("loadDetailTiles", () => {
   const index = { cell: 10, v: "abc", cells: ["0_4", "1_4"] };
 
   it("fetches nothing on the globe, then only the indexed cells in view, once each", async () => {
-    const { map, sources, ranges } = fakeMap(2, [-180, -80, 180, 80]);
+    const { map, sources } = fakeMap(2, [-180, -80, 180, 80]);
     const fetchFn = vi.fn(async () => new Response(JSON.stringify({ land: fc(2), coast: fc(1), borders: fc(1) })));
     const onLand = vi.fn();
     loadDetailTiles(map as never, onLand, fetchFn as never, index);
@@ -107,16 +109,50 @@ describe("loadDetailTiles", () => {
     await vi.waitFor(() => expect(onLand).toHaveBeenLastCalledWith(expect.objectContaining({ features: expect.arrayContaining([]) })));
     await vi.waitFor(() => expect(onLand.mock.lastCall?.[0].features).toHaveLength(4));
     expect(sources[HI_SOURCES.coast].setData).toHaveBeenLastCalledWith(expect.objectContaining({ features: expect.any(Array) }));
-    for (const id of LO_LAYERS) expect(ranges[id]).toEqual([0, HI_ZOOM]);
+  });
+
+  it("hides the 1:50m layers only once the whole view is drawn, and brings them back off it", async () => {
+    const { map, paint } = fakeMap(HI_ZOOM, [2, 42, 18, 48]);
+    const waiting: Record<string, () => void> = {};
+    const fetchFn = vi.fn((url: string) => new Promise<Response>((res) => (waiting[url.match(/hi\/(.+)\.json/)![1]] = () => res(new Response(JSON.stringify({ land: fc(1), coast: fc(1), borders: fc(1) }))))));
+    const onLand = vi.fn();
+    const landDrawn = () => map.fire("sourcedata", { sourceId: HI_SOURCES.land, sourceDataType: "content" });
+    const shown = (on: boolean) => {
+      for (const [id, prop, usual] of LO_LAYERS) expect(paint[`${id}.${prop}`] ?? usual).toEqual(on ? usual : ["step", ["zoom"], usual, HI_ZOOM, 0]);
+    };
+    loadDetailTiles(map as never, onLand, fetchFn as never, { ...index, cells: ["0_4", "1_4", "4_4"] });
+
+    waiting["0_4"]();
+    await vi.waitFor(() => expect(onLand).toHaveBeenCalledTimes(1));
+    landDrawn();
+    map.fire("idle");
+    shown(true); // 1_4 is still missing
+
+    waiting["1_4"]();
+    await vi.waitFor(() => expect(onLand).toHaveBeenCalledTimes(2));
+    map.fire("idle");
+    shown(true); // arrived, but the land source has not taken it yet
+    landDrawn();
+    map.fire("idle");
+    shown(false);
+
+    map.moveTo(HI_ZOOM, [42, 42, 48, 48]);
+    shown(true); // panned onto a cell that has not arrived
+    map.moveTo(HI_ZOOM, [2, 42, 18, 48]);
+    map.fire("idle");
+    shown(false);
+    map.moveTo(HI_ZOOM - 1, [2, 42, 18, 48]);
+    shown(true); // zoomed out: shown until the cells are drawn again
   });
 
   it("keeps the 1:50m layers at every zoom while no cell arrives, and retries a failed cell", async () => {
-    const { map, ranges } = fakeMap(HI_ZOOM, [2, 42, 8, 48]);
+    const { map, paint } = fakeMap(HI_ZOOM, [2, 42, 8, 48]);
     const fetchFn = vi.fn(async () => new Response("", { status: 503 }));
     loadDetailTiles(map as never, vi.fn(), fetchFn as never, { ...index, cells: ["0_4"] });
     await vi.waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
-    expect(ranges).toEqual({});
+    map.fire("idle");
+    expect(paint).toEqual({});
     map.moveTo(HI_ZOOM, [2, 42, 8, 48]);
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
