@@ -3,7 +3,7 @@
 // similarly sized city shares the name. Everything else goes to the review list with
 // suggestions, and the owner's answer is remembered as an alias.
 
-import { getCities, searchCities } from "../cities.js";
+import { allPlaces, searchCities } from "../cities.js";
 import type { City } from "../../../src/types.js";
 import { fold } from "./read.js";
 import type { ReviewItem } from "./types.js";
@@ -21,7 +21,7 @@ export const citySuggestion = (c: City) => ({ cityId: c.id, name: c.name, countr
 
 function byName(name: string, country?: string): { hit?: City; ambiguous: boolean } {
   const f = fold(name);
-  let pool = getCities().filter((c) => fold(c.name) === f);
+  let pool = allPlaces().filter((c) => fold(c.name) === f);
   const cf = country ? fold(country) : "";
   if (cf) {
     const narrowed = pool.filter((c) => fold(c.country).includes(cf) || cf.includes(fold(c.country)));
@@ -37,7 +37,7 @@ export function matchPlace(label: string, country: string | undefined, aliases: 
   const aliased = aliases[key];
   if (aliased) {
     if (!aliased.length) return { ok: false, ignored: true };
-    const found = aliased.map((id) => getCities().find((c) => c.id === id)).filter((c): c is City => !!c);
+    const found = aliased.map((id) => allPlaces().find((c) => c.id === id)).filter((c): c is City => !!c);
     if (found.length) return { ok: true, cities: found, via: "alias" };
   }
   const suggest = (q: string) => searchCities(q).slice(0, 5);

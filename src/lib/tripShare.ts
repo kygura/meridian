@@ -3,7 +3,7 @@
 // links, notes, traveller count, trip id, or anything from the journal or Bookings.
 
 import { seasonText, spanLabel, isMonthSpan } from "./season";
-import { tripRoute, type LandmassOf, type TripLeg } from "./legs";
+import { tripRoute, type GeoOf, type TripLeg } from "./legs";
 import { dayByDay, isIsoDate, legDate, stopNights, type DayGroup } from "./itinerary";
 import { isLocalDateTime } from "./zoned";
 import type { LegMode, LegPlan, Trip, TripNode } from "../types";
@@ -99,13 +99,13 @@ function sharedLeg(trip: Trip, leg: TripLeg, booked: boolean): SharedLeg {
 }
 
 /** The read-only itinerary behind a share link. `home` is the owner's default departure. */
-export function buildSharedTrip(trip: Trip, home?: TripNode | null, landmassOf?: LandmassOf): SharedTrip {
+export function buildSharedTrip(trip: Trip, home?: TripNode | null, geoOf?: GeoOf): SharedTrip {
   const t = publicTrip(trip);
-  const route = tripRoute(t, home ? publicNode(home) : null, [], landmassOf);
+  const route = tripRoute(t, home ? publicNode(home) : null, [], geoOf);
   // Whether a leg is booked is the one thing read from the full trip: a booking recorded
   // with only a reference or a price has nothing left once those are stripped.
   const booked = new Set(
-    tripRoute(trip, home, [], landmassOf)
+    tripRoute(trip, home, [], geoOf)
       .all.filter((l) => l.record)
       .map((l) => l.index)
   );

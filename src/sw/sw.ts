@@ -13,6 +13,7 @@
 // when the page says the journal was locked ("purge-private") and whenever a personal
 // route answers 401, and never stores anything but a 200.
 
+import { cityPagePath } from "../lib/cityList";
 import { CACHE_LIMITS, isPrivateApiPath, isStorable, overLimit, routeFor, type SwRoute } from "./strategy";
 
 declare const self: ServiceWorkerGlobalScope;
@@ -36,7 +37,7 @@ const CACHE_FOR: Partial<Record<SwRoute, { name: string; max: number }>> = {
 };
 
 /** Public data worth having before the first offline visit; fetched after install, best effort. */
-const WARM = ["/api/cities?limit=10000", "/api/seasonality/cities", "/api/seasonality/regions", "/api/livability"].map((p) => (__API_ORIGIN__ || self.location.origin) + p);
+const WARM = [cityPagePath(0), cityPagePath(1), "/api/seasonality/cities", "/api/seasonality/regions", "/api/livability"].map((p) => (__API_ORIGIN__ || self.location.origin) + p);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -10,7 +10,7 @@
 // the next one's move-in day; that is a move, not an overlap.
 
 import type { City, Journey, LegMode, MonthSpan, MoneyInput, Trip, TripLodging, TripNode } from "../types";
-import { buildLeg, type LandmassOf, type TripLeg } from "./legs";
+import { buildLeg, type GeoOf, type TripLeg } from "./legs";
 import type { FlightHub } from "./geo";
 import { stayLinks, type BookLink } from "./bookLinks";
 import { comfortBin } from "./seasonality";
@@ -622,7 +622,7 @@ export function placeNode(p: RotationPlace): TripNode {
  * same formulas as trip legs (legs.ts): flight time and cost from great-circle distance,
  * ground legs by mode. No return leg. Two stays in the same city are no move.
  */
-export function rotationLegs(stays: RotationStay[], hubs: FlightHub[] = [], landmassOf?: LandmassOf, modes?: Record<string, LegMode>): RotationLeg[] {
+export function rotationLegs(stays: RotationStay[], hubs: FlightHub[] = [], geoOf?: GeoOf, modes?: Record<string, LegMode>): RotationLeg[] {
   const ordered = orderStays(stays.filter((s) => s.status !== "idea" && staySpan(s)));
   const out: RotationLeg[] = [];
   for (let i = 0; i < ordered.length - 1; i++) {
@@ -631,7 +631,7 @@ export function rotationLegs(stays: RotationStay[], hubs: FlightHub[] = [], land
     if (a.place.cityId === b.place.cityId) continue;
     const from = placeNode(a.place);
     const mode = modes?.[b.id];
-    const leg = buildLeg(i, from, placeNode(b.place), hubs, mode ? { fromCityId: from.cityId, mode } : undefined, landmassOf);
+    const leg = buildLeg(i, from, placeNode(b.place), hubs, mode ? { fromCityId: from.cityId, mode } : undefined, geoOf);
     out.push({ fromStayId: a.id, toStayId: b.id, date: hasDates(a) ? a.end : staySpan(b)!.start, leg });
   }
   return out;

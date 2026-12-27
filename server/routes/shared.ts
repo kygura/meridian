@@ -21,7 +21,7 @@ import { tripToIcs } from "../../src/lib/ics.js";
 
 const shared = new Hono();
 
-const landmassOf = (id: string) => getCityById(id)?.landmass;
+const geoOf = (id: string) => getCityById(id);
 const zoneOf = (id: string) => getCityById(id)?.timezone;
 
 /** Never cached, never indexed, and the token never leaves in a Referer header. */
@@ -37,7 +37,7 @@ async function sharedTrip(token: string) {
   if (!link) return null;
   const trip = await getTrip(link.tripId);
   if (!trip) return null;
-  return buildSharedTrip(trip, link.home, landmassOf);
+  return buildSharedTrip(trip, link.home, geoOf);
 }
 
 shared.get("/trip/:token", async (c) => {
@@ -63,7 +63,7 @@ shared.get("/calendar/:file", async (c) => {
   const link = await findLink(token, "calendar");
   const trip = link ? await getTrip(link.tripId) : undefined;
   if (!link || !trip) return c.text("Calendar not found", 404);
-  const route = tripRoute(trip, link.home, [], landmassOf);
+  const route = tripRoute(trip, link.home, [], geoOf);
   const ics = tripToIcs(trip, route, { zoneOf, includePrivate: false });
   return c.body(ics, 200, { "Content-Type": "text/calendar; charset=utf-8" });
 });

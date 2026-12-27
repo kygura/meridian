@@ -3,6 +3,7 @@
 // its call budget allow, the owner's places first, and a result is kept for 120 days. A region's
 // articles are read once and the result is shared by every checked city in it.
 
+import { hasOwnAirport } from "../../../src/lib/airport.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { City } from "../../../src/types.js";
 import { anthropic, hasAnthropicKey } from "../agent/claude.js";
@@ -102,7 +103,7 @@ export function orderCities(cities: City[], owner: string[], attention: string[]
   };
   for (const id of owner) add(byId.get(id));
   for (const id of attention) add(byId.get(id));
-  for (const c of cities.filter((x) => x.iata).sort((a, b) => b.population - a.population || a.id.localeCompare(b.id))) add(c);
+  for (const c of cities.filter(hasOwnAirport).sort((a, b) => b.population - a.population || a.id.localeCompare(b.id))) add(c);
   return out;
 }
 

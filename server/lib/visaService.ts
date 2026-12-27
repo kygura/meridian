@@ -2,6 +2,7 @@
 // stops, committed Rotation Stays), the places to suggest for buffers and border runs, and
 // runs the pure engine (src/lib/visa) with the requirements file and the owner's settings.
 
+import { hasOwnAirport } from "../../src/lib/airport.js";
 import { getCities, getCityById } from "./cities.js";
 import { listJourneys } from "./journal.js";
 import { listTrips } from "./trips.js";
@@ -69,7 +70,7 @@ export function suggestionPlaces(): Place[] {
   const comfort = getAllCitySeasonality();
   const byCountry = new Map<string, ReturnType<typeof getCities>>();
   for (const c of getCities()) {
-    if (!c.iata) continue;
+    if (!hasOwnAirport(c)) continue;
     const list = byCountry.get(c.country) ?? [];
     list.push(c);
     byCountry.set(c.country, list);

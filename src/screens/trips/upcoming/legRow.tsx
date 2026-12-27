@@ -102,7 +102,14 @@ export function LegRow({ trip, leg, size, booking, departureDateHint, cityIdx }:
             via <span className="iata">{leg.via}</span>
           </span>
         ) : null}
-        {leg.mode === "flight" && !leg.bookable ? <span className="trips-ed-leg-note">No airport at one end</span> : null}
+        {leg.transfers?.map((t) => (
+          <span key={t.place} className="trips-ed-leg-note">
+            {t.place} to {t.iata}: {formatKm(t.km)}
+          </span>
+        ))}
+        {leg.mode === "flight" && !leg.bookable ? (
+          <span className="trips-ed-leg-note">{leg.from.iata && leg.from.iata === leg.to.iata ? "Same airport at both ends" : "No airport at one end"}</span>
+        ) : null}
       </div>
       <div className="trips-ed-leg-actions">
         {r ? (

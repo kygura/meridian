@@ -454,7 +454,7 @@ export async function runReplay(query: ReplayQuery, deps: ReplayDeps): Promise<R
 
       // Stage 2: price only the top N.
       let price: ReplayResult["price"];
-      if (rank < STAGE2_PRICED && fromCity?.iata && cell.city.iata) {
+      if (rank < STAGE2_PRICED && fromCity?.iata && cell.city.iata && fromCity.iata !== cell.city.iata) {
         const distanceKm = Math.round(haversineKm([fromCity.lng, fromCity.lat], [cell.city.lng, cell.city.lat]));
         let est: FlightEstimateResult | undefined;
         try {

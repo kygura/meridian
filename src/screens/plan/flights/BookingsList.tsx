@@ -1,3 +1,4 @@
+import { hasOwnAirport } from "../../../lib/airport";
 import { useEffect, useMemo, useState } from "react";
 import { cancelBooking, listBookings, type Booking } from "../../../lib/bookingApi";
 import { useMeridianStore } from "../../../store";
@@ -10,8 +11,8 @@ import { dateText, passengerName, priceText, sortBookings } from "./flightText";
 function BookingRow({ booking, onOpen }: { booking: Booking; onOpen: () => void }) {
   const cities = useMeridianStore((s) => s.cities);
   const cancelled = booking.status === "cancelled";
-  const from = cities.find((c) => c.iata === booking.leg.originIata)?.name;
-  const to = cities.find((c) => c.iata === booking.leg.destinationIata)?.name;
+  const from = cities.find((c) => hasOwnAirport(c) && c.iata === booking.leg.originIata)?.name;
+  const to = cities.find((c) => hasOwnAirport(c) && c.iata === booking.leg.destinationIata)?.name;
   const title = from && to ? `${from} to ${to}` : `${booking.leg.originIata} to ${booking.leg.destinationIata}`;
   return (
     <li>

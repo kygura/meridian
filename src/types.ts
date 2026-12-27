@@ -10,6 +10,15 @@ export interface City {
   capital?: boolean;
   /** Airport class serving this city, when matched. */
   hub?: "large" | "medium";
+  /** Straight-line km to that airport, only when it is in another place: Tavira flies from Faro (ADR 0030). */
+  airportKm?: number;
+  /**
+   * Set on places added from data/places.json (ADR 0030): a town, or a region or island people
+   * travel to as one place (the Algarve). Absent on the world cities list and airport cities.
+   */
+  kind?: "town" | "region";
+  /** Covered by many Wikivoyage editions: shown on the map earlier than its size would give. */
+  prominent?: boolean;
   /** Full airport name (searchable, e.g. "Penang International Airport"). */
   airportName?: string;
   region?: string;

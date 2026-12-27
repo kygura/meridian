@@ -302,9 +302,20 @@ function buildDerived() {
   return derived;
 }
 
+/**
+ * A town or region of data/places.json reads its cell when it is asked for. The bulk lists above
+ * and the nightly job keep to the city list: three times the places would be three times the
+ * payload and months of provider quota.
+ */
+function placeClimate<T>(cityId: string, decode: (cell: ClimateCell) => T | null): T | undefined {
+  const place = getCityById(cityId);
+  const cell = place?.kind && climateCells()[cellKeyFor(place.lat, place.lng)];
+  return (cell && decode(cell)) || undefined;
+}
+
 /** Cache-only: a city's 52 week-of-year normals, when its climate cell has them. */
 export function getCityWeeks(cityId: string): WeekSeasonality[] | undefined {
-  return buildDerived().weeks.get(cityId);
+  return buildDerived().weeks.get(cityId) ?? placeClimate(cityId, decodeWeeks);
 }
 
 /** Every covered city's weekly normals (cache-only). */
@@ -331,6 +342,7 @@ function mergedCities(): Record<string, CitySeasonality> {
 function getCachedMonths(cityId: string): MonthSeasonality[] | undefined {
   return (
     buildDerived().months.get(cityId) ??
+    placeClimate(cityId, decodeMonths) ??
     loadRuntimeCache().cities[cityId]?.months ??
     loadSeasonality().cities[cityId]?.months
   );

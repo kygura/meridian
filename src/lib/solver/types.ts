@@ -57,6 +57,8 @@ export interface Candidate {
   risks: PlaceRisk[];
   /** Same id = reachable over land (legs.ts). */
   landmass?: number;
+  /** Km to the airport the place flies from (legs.ts). */
+  airportKm?: number;
   /** In the pool (the solver may place it). Locked stays' places are candidates too, outside the pool. */
   inPool: boolean;
   /** Re-planning: never place it (in addition to locked stays already there). */

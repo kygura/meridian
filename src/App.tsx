@@ -17,6 +17,7 @@ import QuickLogSheet from "./screens/trips/past/QuickLogSheet";
 import PlanScreen from "./screens/plan/PlanScreen";
 import BookingSheet from "./screens/plan/flights/BookingSheet";
 import InboxScreen from "./screens/inbox/InboxScreen";
+import { loadCityList } from "./lib/cityList";
 import WorldScreen from "./screens/world/WorldScreen";
 import RotationScreen from "./screens/rotation/RotationScreen";
 import ScoutScreen from "./screens/scout/ScoutScreen";
@@ -29,13 +30,7 @@ export default function App() {
 
   // Initial data: cities, shortlist, bookings (server is the source of truth for bookings).
   useEffect(() => {
-    fetch(apiUrl("/api/cities?limit=10000"))
-      .then((r) => r.json())
-      .then((data) => {
-        const cities = data?.cities ?? data;
-        if (Array.isArray(cities)) useMeridianStore.getState().setCities(cities);
-      })
-      .catch(() => {});
+    loadCityList((path) => fetch(apiUrl(path)), (cities) => useMeridianStore.getState().setCities(cities)).catch(() => {});
 
     // The shortlist is owner-only; journalToken reloads it on sign-in.
     void useMeridianStore.getState().fetchShortlist();

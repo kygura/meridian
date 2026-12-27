@@ -27,7 +27,7 @@
 // choice only pays off many slots later. Limits: half-month resolution for solver-placed
 // stays; pass-throughs are only inserted as hubs on long moves or for border runs.
 
-import { buildLeg, type LandmassOf } from "../legs";
+import { buildLeg, type GeoOf } from "../legs";
 import type { FlightHub } from "../geo";
 import { haversineKm } from "../geo";
 import { addDays, nightsByMonth, type FitLevel, type RotationPlace } from "../rotation";
@@ -276,7 +276,7 @@ interface Prepared {
   fixedCand: number[];
   legCache: Map<number, Leg>;
   hubs: FlightHub[];
-  landmassOf: LandmassOf;
+  geoOf: GeoOf;
   /** The entry the owner is in when the horizon starts (from prior presence), for per-entry limits. */
   priorEntry: { country: string; start: number } | null;
   /** Per candidate: countryKey of its country (spellings unified), for the hot path. */
@@ -313,7 +313,7 @@ function leg(P: Prepared, a: number, b: number): Leg {
   const key = a * 4096 + b;
   const hit = P.legCache.get(key);
   if (hit) return hit;
-  const l = buildLeg(0, nodeOf(P.cands[a]), nodeOf(P.cands[b]), P.hubs, undefined, P.landmassOf);
+  const l = buildLeg(0, nodeOf(P.cands[a]), nodeOf(P.cands[b]), P.hubs, undefined, P.geoOf);
   const v: Leg = {
     km: l.km,
     hours: r1(l.hours),
@@ -433,7 +433,7 @@ function prepare(input: SolveInput, env: SolverEnv): Prepared | { error: string 
     fixedCand,
     legCache: new Map(),
     hubs: env.hubs ?? [],
-    landmassOf: (id: string) => cands[byCity.get(id) ?? -1]?.landmass,
+    geoOf: (id: string) => cands[byCity.get(id) ?? -1],
     priorEntry: priorEntryAt(input.prior, start),
     countryKeys: cands.map((c) => countryKey(c.place.country)),
   };

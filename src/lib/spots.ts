@@ -2,6 +2,7 @@
 // Standalone: a spot is not a City. A trip stop lists the spots visited from it (TripNode.spotIds);
 // "near" a city is worked out here from distance, never stored.
 
+import { hasOwnAirport } from "./airport";
 import { haversineKm } from "./geo";
 import { spanHas, spanLabel } from "./season";
 import { apiUrl } from "./api";
@@ -71,7 +72,7 @@ export function nearestCity(spot: Spot, cities: readonly City[]): { city: City; 
   for (const city of cities) {
     const km = spotDistanceKm(spot, city.lat, city.lng);
     if (!bestAny || km < bestAny.km) bestAny = { city, km };
-    if (city.iata && (!best || km < best.km)) best = { city, km };
+    if (hasOwnAirport(city) && (!best || km < best.km)) best = { city, km };
   }
   return best ?? bestAny;
 }

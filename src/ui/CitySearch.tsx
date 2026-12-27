@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "
 import { useMeridianStore } from "../store";
 import { trackEvent } from "../lib/analytics";
 import type { City } from "../types";
+import { borrowedAirport, hasOwnAirport } from "../lib/airport";
 import { searchCities } from "./citySearch";
 import { cx } from "./cx";
 import { IconSearch } from "./icons";
@@ -150,7 +151,11 @@ export function CitySearch({
           >
             <span className="ui-combo-name">{c.name}</span>
             <span className="ui-combo-country">{c.country}</span>
-            {c.iata ? <span className="ui-combo-iata iata">{c.iata}</span> : null}
+            {c.iata ? (
+              <span className="ui-combo-iata iata" title={borrowedAirport(c)}>
+                {hasOwnAirport(c) ? c.iata : `via ${c.iata}`}
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>

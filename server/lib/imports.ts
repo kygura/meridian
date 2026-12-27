@@ -10,6 +10,7 @@
 // one serialized store.update (409 if any was already reviewed), the journey is
 // written, and the claim is released again if that write fails.
 
+import { hasOwnAirport } from "../../src/lib/airport.js";
 import { createHash } from "crypto";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -33,7 +34,7 @@ import type {
 } from "../../src/types.js";
 import { listBookings, type Booking } from "./booking.js";
 import { haversineKm } from "../../src/lib/geo.js";
-import { getCities, getCityById } from "./cities.js";
+import { allPlaces, getCities, getCityById } from "./cities.js";
 import { JournalConflictError, createJourney, getJourney, getSettings, listJourneys, updateJourney } from "./journal.js";
 import {
   experienceSchema,
@@ -129,7 +130,7 @@ const fold1 = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCa
 
 let nameIndex: { src: unknown; map: Map<string, City[]> } | undefined;
 function citiesNamed(name: string): City[] {
-  const all = getCities();
+  const all = allPlaces();
   if (nameIndex?.src !== all) {
     const map = new Map<string, City[]>();
     for (const c of all) {
@@ -191,7 +192,7 @@ function cityForIata(code: string): string | undefined {
   }
   if (iataCache.has(code)) return iataCache.get(code);
   const biggest = (xs: City[]) => xs.reduce<City | undefined>((m, c) => (!m || c.population > m.population ? c : m), undefined);
-  const sharing = biggest(all.filter((c) => c.iata === code));
+  const sharing = biggest(all.filter((c) => hasOwnAirport(c) && c.iata === code));
   const ap = airport(code);
   const near = ap ? biggest(all.filter((c) => haversineKm([ap.lng, ap.lat], [c.lng, c.lat]) <= AIRPORT_RADIUS_KM)) : undefined;
   const best = near && near.population >= (sharing?.population ?? 0) ? near : sharing;

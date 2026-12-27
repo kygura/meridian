@@ -185,7 +185,7 @@ export async function runReplan(opts: { now?: Date; force?: boolean; deps?: Repl
     const to = watched[nextIdx];
     const a = getCityById(from.cityId)?.iata;
     const b = getCityById(to.cityId)?.iata;
-    if (a && b && from.cityId !== to.cityId) {
+    if (a && b && a !== b && from.cityId !== to.cityId) {
       const f = await deps.fare(a, b, to.start);
       if (f) {
         const k = `${a}-${b}-${to.start}`;

@@ -24,29 +24,29 @@ const VIL: TripNode = { cityId: "vil", name: "Village", lat: 47, lng: 8 };
 
 // Iberia and Berlin share a landmass; the two Canary Islands are each their own.
 const LAND: Record<string, number> = { lis: 4, opo: 4, sin: 4, ber: 4, vil: 4, lpa: 100, tfn: 101 };
-const landmassOf = (id: string) => LAND[id];
+const geoOf = (id: string) => ({ landmass: LAND[id] });
 const km = (a: TripNode, b: TripNode) => haversineKm([a.lng, a.lat], [b.lng, b.lat]);
 
 describe("defaultLegMode", () => {
   it("picks ground transport by distance on one landmass", () => {
-    expect(defaultLegMode(LIS, SIN, km(LIS, SIN), landmassOf).mode).toBe("drive");
-    expect(defaultLegMode(LIS, OPO, km(LIS, OPO), landmassOf).mode).toBe("train");
-    expect(defaultLegMode(LIS, { ...OPO, lat: 40.2, lng: -8.4 }, 170, landmassOf).mode).toBe("bus");
+    expect(defaultLegMode(LIS, SIN, km(LIS, SIN), geoOf).mode).toBe("drive");
+    expect(defaultLegMode(LIS, OPO, km(LIS, OPO), geoOf).mode).toBe("train");
+    expect(defaultLegMode(LIS, { ...OPO, lat: 40.2, lng: -8.4 }, 170, geoOf).mode).toBe("bus");
   });
 
   it("flies when the ground would take more than a day, or the sea is wide", () => {
-    expect(defaultLegMode(LIS, BER, km(LIS, BER), landmassOf).mode).toBe("flight");
-    expect(defaultLegMode(LPA, LIS, km(LPA, LIS), landmassOf)).toEqual({ mode: "flight", reason: "sea crossing" });
+    expect(defaultLegMode(LIS, BER, km(LIS, BER), geoOf).mode).toBe("flight");
+    expect(defaultLegMode(LPA, LIS, km(LPA, LIS), geoOf)).toEqual({ mode: "flight", reason: "sea crossing" });
   });
 
   it("takes a ferry across a short stretch of sea, never a road", () => {
-    const c = defaultLegMode(LPA, TFN, km(LPA, TFN), landmassOf);
+    const c = defaultLegMode(LPA, TFN, km(LPA, TFN), geoOf);
     expect(c.mode).toBe("ferry");
     expect(c.reason).toMatch(/sea/);
   });
 
   it("stays on the ground when a far city has no airport", () => {
-    expect(defaultLegMode(LIS, VIL, km(LIS, VIL), landmassOf).mode).toBe("train");
+    expect(defaultLegMode(LIS, VIL, km(LIS, VIL), geoOf).mode).toBe("train");
   });
 
   it("without landmass data only assumes ground when the cities are close", () => {
@@ -74,29 +74,49 @@ describe("estimateGroundLeg", () => {
 
 describe("buildLeg", () => {
   it("lets the traveller override the default mode", () => {
-    const def = buildLeg(0, LIS, OPO, [], undefined, landmassOf);
+    const def = buildLeg(0, LIS, OPO, [], undefined, geoOf);
     expect(def).toMatchObject({ mode: "train", modeIsDefault: true, bookable: false });
-    const flown = buildLeg(0, LIS, OPO, [], { fromCityId: "lis", mode: "flight" }, landmassOf);
+    const flown = buildLeg(0, LIS, OPO, [], { fromCityId: "lis", mode: "flight" }, geoOf);
     expect(flown).toMatchObject({ mode: "flight", modeIsDefault: false, bookable: true });
     expect(flown.km).toBeLessThan(def.km); // great circle, no detour
   });
 
   it("only non-flight legs are kept out of flight search", () => {
-    expect(buildLeg(0, LPA, LIS, [], undefined, landmassOf).bookable).toBe(true);
-    expect(buildLeg(0, LPA, TFN, [], undefined, landmassOf).bookable).toBe(false);
-    expect(buildLeg(0, LIS, VIL, [], { fromCityId: "lis", mode: "flight" }, landmassOf).bookable).toBe(false);
+    expect(buildLeg(0, LPA, LIS, [], undefined, geoOf).bookable).toBe(true);
+    expect(buildLeg(0, LPA, TFN, [], undefined, geoOf).bookable).toBe(false);
+    expect(buildLeg(0, LIS, VIL, [], { fromCityId: "lis", mode: "flight" }, geoOf).bookable).toBe(false);
   });
 
   it("ignores a plan written for a different origin (the route was reordered)", () => {
-    const leg = buildLeg(0, LIS, OPO, [], { fromCityId: "mad", mode: "bus", booked: { reference: "X1" } }, landmassOf);
+    const leg = buildLeg(0, LIS, OPO, [], { fromCityId: "mad", mode: "bus", booked: { reference: "X1" } }, geoOf);
     expect(leg.mode).toBe("train");
     expect(leg.record).toBeUndefined();
   });
 
   it("carries a recorded booking", () => {
-    const leg = buildLeg(0, LIS, OPO, [], { fromCityId: "lis", booked: { carrier: "CP", reference: "ABC123" } }, landmassOf);
+    const leg = buildLeg(0, LIS, OPO, [], { fromCityId: "lis", booked: { carrier: "CP", reference: "ABC123" } }, geoOf);
     expect(leg.record).toEqual({ carrier: "CP", reference: "ABC123" });
     expect(buildLeg(0, LIS, OPO, [], { fromCityId: "lis", booked: {} }).record).toBeUndefined();
+  });
+});
+
+describe("places that use an airport elsewhere (ADR 0030)", () => {
+  const TAV: TripNode = { cityId: "tav", name: "Tavira", iata: "FAO", lat: 37.13, lng: -7.65 };
+  const LAG: TripNode = { cityId: "lag", name: "Lagos", iata: "FAO", lat: 37.1, lng: -8.67 };
+  const geo = (id: string) => (id === "tav" ? { landmass: 4, airportKm: 31 } : id === "lag" ? { landmass: 4, airportKm: 66 } : geoOf(id));
+
+  it("flies from the nearest airport and counts the way there", () => {
+    const plain = buildLeg(0, TAV, BER, [], undefined, geoOf);
+    const leg = buildLeg(0, TAV, BER, [], undefined, geo);
+    expect(leg).toMatchObject({ mode: "flight", bookable: true, transfers: [{ place: "Tavira", iata: "FAO", km: 31 }] });
+    expect(leg.hours).toBeGreaterThan(plain.hours);
+    expect(leg.cost).toBeGreaterThan(plain.cost);
+    expect(leg.method).toContain("Tavira uses FAO");
+  });
+
+  it("does not offer a flight between two places on the same airport", () => {
+    expect(buildLeg(0, TAV, LAG, [], undefined, geo).mode).not.toBe("flight");
+    expect(buildLeg(0, TAV, LAG, [], { fromCityId: "tav", mode: "flight" }, geo).bookable).toBe(false);
   });
 });
 
@@ -107,7 +127,7 @@ describe("tripRoute / tripTotals", () => {
   };
 
   it("reads each leg's plan from the stop it arrives at, and the way home from the trip", () => {
-    const r = tripRoute(trip, LPA, [], landmassOf);
+    const r = tripRoute(trip, LPA, [], geoOf);
     expect(r.all.map((l) => l.index)).toEqual([OUTBOUND_LEG, 0, RETURN_LEG]);
     expect(r.outbound?.mode).toBe("flight");
     expect(r.legs[0].mode).toBe("bus");
@@ -115,7 +135,7 @@ describe("tripRoute / tripTotals", () => {
   });
 
   it("splits totals into flights and ground", () => {
-    const r = tripRoute(trip, LPA, [], landmassOf);
+    const r = tripRoute(trip, LPA, [], geoOf);
     const t = tripTotals(r.all);
     expect(t).toMatchObject({ legs: 3, flights: 2, groundLegs: 1 });
     expect(t.flightCost + t.groundCost).toBe(t.cost);
