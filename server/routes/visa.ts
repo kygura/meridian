@@ -4,6 +4,8 @@
 //   GET  /api/visa/settings          passports held (with optional expiry), residency, tax watch list
 //   PUT  /api/visa/settings          save them
 //   GET  /api/visa/data              the requirements rows for the owner's passports, names, validity, sources
+//   GET  /api/visa/rules[?due=1]     the curated rules with their age, what is due, and how the check runs (ADR 0029)
+//   POST /api/visa/rules/checks      { results } from the monthly check → recorded; differences join the re-plan queue
 //   GET  /api/visa/days              the owner's stays: journal (past), dated trips and the rotation
 //   POST /api/visa/check             { stays, passports?, today? } → per-stay verdicts and violations
 //   POST /api/visa/buffers           { cityId | lat,lng, start, nights } → places outside Schengen
@@ -15,6 +17,8 @@ import { requireToken } from "../middleware/auth.js";
 import { isoDateSchema } from "../lib/journalSchemas.js";
 import { getVisaSettings, putVisaSettings, visaSettingsSchema } from "../lib/visaStore.js";
 import { borderRunsFor, browserData, buffersFor, checkForOwner, ownerStays, placeOfCity, visaContext } from "../lib/visaService.js";
+import { checksSchema, listRules, recordChecks } from "../lib/visaRules.js";
+import { checkRunner } from "../lib/visaRulesJob.js";
 import { todayIso } from "../../src/lib/rotation.js";
 
 const visa = new Hono();
@@ -56,14 +60,26 @@ visa.put("/settings", async (c) => {
 visa.get("/data", async (c) => {
   const ctx = await visaContext();
   if ("error" in ctx) return c.json({ error: "no_data", message: ctx.error }, 503);
-  return c.json({ data: browserData(ctx), settings: ctx.settings });
+  return c.json({ data: browserData(ctx), settings: ctx.settings, ruleRecords: ctx.ruleRecords });
 });
 
 visa.get("/days", async (c) => {
   const ctx = await visaContext();
   if ("error" in ctx) return c.json({ error: "no_data", message: ctx.error }, 503);
   const today = todayIso();
-  return c.json({ today, stays: await ownerStays(today), data: browserData(ctx), settings: ctx.settings });
+  return c.json({ today, stays: await ownerStays(today), data: browserData(ctx), settings: ctx.settings, ruleRecords: ctx.ruleRecords });
+});
+
+visa.get("/rules", async (c) => {
+  const today = todayIso();
+  const rules = await listRules(today);
+  return c.json({ today, runner: checkRunner(), rules: c.req.query("due") === "1" ? rules.filter((r) => r.due) : rules });
+});
+
+visa.post("/rules/checks", async (c) => {
+  const body = checksSchema.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return c.json({ error: "invalid_request", details: body.error.issues }, 400);
+  return c.json(await recordChecks(body.data.results));
 });
 
 visa.post("/check", async (c) => {

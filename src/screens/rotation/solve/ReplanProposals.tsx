@@ -3,6 +3,8 @@ import { Badge, Button, Card, Disclosure, SectionHeader, Stat, toast } from "../
 import { IconExternal, IconRefresh } from "../../../ui/icons";
 import { formatShortDate } from "../../../lib/rotation";
 import { decideProposal, listProposals, runReplanNow } from "../../../lib/solverApi";
+import { refreshVisa } from "../../../lib/useVisa";
+import { RuleProposal } from "./RuleProposal";
 import type { Proposal, StayChange } from "../../../lib/solver/settings";
 import "./solve.css";
 
@@ -18,6 +20,7 @@ function Impact({ label, before, after, unit, hint }: { label: string; before: n
 /**
  * Re-plan Proposals (ADR 0015): what shifted, the evidence and its sources, and plan B as
  * a diff against the active rotation. Accept applies it; dismiss and snooze change nothing.
+ * Differences the monthly visa-rule check found (ADR 0029) wait in the same list.
  */
 export function ReplanProposals({ onChanged }: { onChanged: () => void }) {
   const [items, setItems] = useState<Proposal[] | null>(null);
@@ -37,8 +40,9 @@ export function ReplanProposals({ onChanged }: { onChanged: () => void }) {
     setBusy(`${p.id}:${action}`);
     try {
       await decideProposal(p.id, action, action === "snooze" ? 7 : undefined);
-      toast(action === "accept" ? "Plan B is now your rotation" : action === "dismiss" ? "Dismissed" : "Snoozed for a week", { tone: action === "accept" ? "success" : "neutral" });
+      toast(action === "accept" ? (p.rule ? "Rule updated" : "Plan B is now your rotation") : action === "dismiss" ? "Dismissed" : "Snoozed for a week", { tone: action === "accept" ? "success" : "neutral" });
       load();
+      if (p.rule) void refreshVisa();
       if (action === "accept") onChanged();
     } catch (e) {
       toast(e instanceof Error ? e.message : "Couldn't do that", { tone: "danger" });
@@ -75,17 +79,18 @@ export function ReplanProposals({ onChanged }: { onChanged: () => void }) {
         }
       />
       {!open.length ? (
-        <p className="rotation-p rotation-muted">Each day Meridian watches where you are and your next stays for news, fares, air and weather against normal, day counts and booking deadlines. A plan B shows up here when something crosses a threshold.</p>
+        <p className="rotation-p rotation-muted">Each day Meridian watches where you are and your next stays for news, fares, air and weather against normal, day counts and booking deadlines. A plan B shows up here when something crosses a threshold, and so does a visa rule whose source now says something else.</p>
       ) : (
         <ul className="replan-list">
           {open.map((p) => (
             <li key={p.id}>
               <Card padding="sm" className="replan-item">
                 <div className="replan-head">
-                  <span className="replan-title">{p.shifts.map((s) => s.title).join(" · ")}</span>
+                  <span className="replan-title">{p.rule ? p.rule.label : p.shifts.map((s) => s.title).join(" · ")}</span>
                   <span className="rotation-fine num">{formatShortDate(p.createdAt.slice(0, 10))}</span>
                 </div>
-                <Disclosure summary={`Evidence (${p.shifts.reduce((a, s) => a + s.evidence.length, 0)})`}>
+                {p.rule && <RuleProposal f={p.rule} />}
+                {!p.rule && <Disclosure summary={`Evidence (${p.shifts.reduce((a, s) => a + s.evidence.length, 0)})`}>
                   <ul className="replan-evidence">
                     {p.shifts.flatMap((s) =>
                       s.evidence.map((e, k) => (
@@ -101,8 +106,8 @@ export function ReplanProposals({ onChanged }: { onChanged: () => void }) {
                       ))
                     )}
                   </ul>
-                </Disclosure>
-                {p.planB && p.diff ? (
+                </Disclosure>}
+                {p.rule ? null : p.planB && p.diff ? (
                   <>
                     <ul className="replan-diff" aria-label="Plan B against your rotation">
                       {p.diff.stays
@@ -129,9 +134,9 @@ export function ReplanProposals({ onChanged }: { onChanged: () => void }) {
                 )}
                 {p.planB && p.note && <p className="rotation-fine">{p.note}</p>}
                 <div className="replan-actions">
-                  {p.planB && (
+                  {(p.planB || !!p.rule?.changes.length) && (
                     <Button size="sm" variant="primary" loading={busy === `${p.id}:accept`} onClick={() => void act(p, "accept")}>
-                      Accept plan B
+                      {p.rule ? "Accept change" : "Accept plan B"}
                     </Button>
                   )}
                   <Button size="sm" loading={busy === `${p.id}:snooze`} onClick={() => void act(p, "snooze")}>

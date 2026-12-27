@@ -18,6 +18,7 @@ import { createJsonStore } from "../jsonStore.js";
 import { readRotation } from "../rotation.js";
 import { putTrip, type TripInput } from "../trips.js";
 import { notify, publicBaseUrl, type NotifyResult } from "../notifier.js";
+import { routineTrigger, triggerRoutine } from "../routineTrigger.js";
 import { DEFAULT_ATLAS_CONFIG } from "./defaults.js";
 import {
   atlasConfigSchema,
@@ -425,7 +426,8 @@ export function rankIdeas(
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export const routineConfigured = (env: NodeJS.ProcessEnv = process.env) => !!(env.ATLAS_ROUTINE_FIRE_URL?.trim() && env.ATLAS_ROUTINE_TOKEN?.trim());
+const atlasTrigger = (env: NodeJS.ProcessEnv = process.env) => routineTrigger("ATLAS_ROUTINE_FIRE_URL", "ATLAS_ROUTINE_TOKEN", env);
+export const routineConfigured = (env: NodeJS.ProcessEnv = process.env) => !!atlasTrigger(env);
 
 export async function buildContext(today = todayIso()) {
   const f = await store.read();
@@ -587,31 +589,16 @@ export async function fireRoutine(raw: unknown, deps: { env?: NodeJS.ProcessEnv;
   const env = deps.env ?? process.env;
   const now = deps.now ?? new Date();
   const run: RunSummary = { id: runId("fire", now), kind: "fire", mode: parsed.data.mode, at: nowIso(now), origin: null, counts: {}, status: "fired" };
-  if (!routineConfigured(env)) {
+  const trigger = atlasTrigger(env);
+  if (!trigger) {
     run.status = "failed";
     run.detail = "ATLAS_ROUTINE_FIRE_URL and ATLAS_ROUTINE_TOKEN are not set on the server.";
   } else {
-    const text = [`atlas ${parsed.data.mode}`, `run_id: ${run.id}`, ...(parsed.data.text ? ["", parsed.data.text] : [])].join("\n");
-    run.request = text;
-    try {
-      const res = await (deps.fetch ?? fetch)(env.ATLAS_ROUTINE_FIRE_URL!.trim(), {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.ATLAS_ROUTINE_TOKEN!.trim()}`,
-          "anthropic-version": "2023-06-01",
-          "anthropic-beta": "experimental-cc-routine-2026-04-01",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ text }),
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!res.ok) {
-        run.status = "failed";
-        run.detail = `The routine trigger answered ${res.status}: ${(await res.text()).slice(0, 200)}`;
-      }
-    } catch (err) {
+    run.request = [`atlas ${parsed.data.mode}`, `run_id: ${run.id}`, ...(parsed.data.text ? ["", parsed.data.text] : [])].join("\n");
+    const failure = await triggerRoutine(trigger, run.request, deps.fetch);
+    if (failure) {
       run.status = "failed";
-      run.detail = `The routine trigger could not be reached: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300);
+      run.detail = failure;
     }
   }
   await store.update((f) => {

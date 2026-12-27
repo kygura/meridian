@@ -21,6 +21,7 @@ import {
   TAX_WARN_DAYS,
 } from "../../../lib/visa/engine";
 import type { VisaSettings } from "../../../lib/visa/settings";
+import { RuleAges } from "../../visa/RuleAges";
 import { SourceLink, ViolationList, VisaDisclaimer } from "../../visa/VisaParts";
 import "./days.css";
 
@@ -70,11 +71,14 @@ function Days({ today, stays, data, settings }: Loaded) {
 
   if (!passports.length) {
     return (
-      <EmptyState
-        icon={<IconCalendar />}
-        title="Add your passport to count your days"
-        description="Settings › Visas holds the passports you travel on, your legal residency and the countries to watch for tax days. The counts below use your journal, dated trips and rotation."
-      />
+      <div className="plan-days">
+        <EmptyState
+          icon={<IconCalendar />}
+          title="Add your passport to count your days"
+          description="Settings › Visas holds the passports you travel on, your legal residency and the countries to watch for tax days. The counts use your journal, dated trips and rotation."
+        />
+        <RuleAges />
+      </div>
     );
   }
 
@@ -82,7 +86,7 @@ function Days({ today, stays, data, settings }: Loaded) {
     <div className="plan-days">
       <VisaDisclaimer />
       <section aria-labelledby="days-schengen">
-        <SectionHeader id="days-schengen" title="Schengen 90/180" meta={summary.applies ? `${summary.today.used} of 90 used today` : "Does not apply"} />
+        <SectionHeader id="days-schengen" title={`Schengen ${SCHENGEN.days}/${SCHENGEN.windowDays}`} meta={summary.applies ? `${summary.today.used} of ${SCHENGEN.days} used today` : "Does not apply"} />
         {summary.applies ? <SchengenBlock today={today} sch={sch} summary={summary} /> : <p className="plan-days-note">{summary.reason} Days in the area are still shown below for reference.</p>}
         {!summary.applies && <SchengenChart sch={sch} from={t - SCHENGEN.windowDays + 1} to={Math.max(t + 365, ...presence.map((p) => p.end))} today={t} />}
         <p className="plan-days-note">
@@ -181,9 +185,11 @@ function Days({ today, stays, data, settings }: Loaded) {
           </ul>
         </Disclosure>
         <p className="plan-days-note">
-          Entry data: <SourceLink title={data.sources.requirements?.name ?? "dataset"} url={data.sources.requirements?.url} checked={data.sources.requirements?.fetchedAt} /> (dataset of {data.sources.requirements?.datasetUpdated ?? "unknown date"}), and the curated rules in Meridian, each with its own source and checked date.
+          Entry data: <SourceLink title={data.sources.requirements?.name ?? "dataset"} url={data.sources.requirements?.url} checked={data.sources.requirements?.fetchedAt} /> (dataset of {data.sources.requirements?.datasetUpdated ?? "unknown date"}), and the hand-checked rules below.
         </p>
       </section>
+
+      <RuleAges />
     </div>
   );
 }
@@ -208,7 +214,7 @@ function SchengenBlock({ today, sch, summary }: { today: string; sch: ReturnType
           <Input type="date" size="sm" value={pick} onChange={(e) => setPick(e.target.value)} />
         </Field>
         <p className="plan-days-note num">
-          On {dayIso(p)}: {on.used} of 90 days used in the 180 ending that day, {on.left} left.{" "}
+          On {dayIso(p)}: {on.used} of {SCHENGEN.days} days used in the {SCHENGEN.windowDays} ending that day, {on.left} left.{" "}
           {sch.some(([a, b]) => a <= p && p <= b) ? "You'd be in the area that day." : `Entering that day, you could stay ${maxStayFrom(sch, p)} days.`}
           {summary.earliestEntry && summary.earliestEntry !== today ? ` Earliest day a new entry fits: ${summary.earliestEntry}.` : ""}
         </p>

@@ -43,7 +43,7 @@ import {
   peakUse,
   sameCountry,
   SCHENGEN_RULE,
-  SCHENGEN_SOURCE,
+  schengenSource,
   TAX_NOTE,
   usedOn,
   type Ranges,
@@ -865,7 +865,7 @@ const SCHENGEN_KEYS = SCHENGEN.memberNames.map(countryKey);
 export function solverLimits(P: Pick<Prepared, "input">): CountLimit[] {
   const k = P.input.constraints;
   const out: CountLimit[] = [];
-  if (k.schengen) out.push({ key: "schengen", label: "Schengen", countries: SCHENGEN_KEYS, limit: { kind: "rolling", days: SCHENGEN_RULE.days, windowDays: SCHENGEN_RULE.windowDays }, source: SCHENGEN_SOURCE, origin: "zone" });
+  if (k.schengen) out.push({ key: "schengen", label: "Schengen", countries: SCHENGEN_KEYS, limit: { kind: "rolling", days: SCHENGEN_RULE.days, windowDays: SCHENGEN_RULE.windowDays }, source: schengenSource(), origin: "zone" });
   for (const r of k.countryRules) {
     const key = countryKey(r.country);
     if (!key) continue;
@@ -1078,9 +1078,9 @@ function evaluate(P: Prepared, plan: PlanInput, id: string): ProposedRotation {
     visa.schengen = { enabled: true, maxUsed: peak.used, marginDays: SCHENGEN_RULE.days - peak.used, peakOn: peak.day !== null ? dayIso(peak.day) : null };
     if (peak.used > 0) {
       visaScore = Math.min(visaScore, schengenScore(peak.used));
-      visaNotes.push(`Schengen: at most ${peak.used} of 90 days in any 180${peak.day !== null ? ` (on ${dayIso(peak.day)})` : ""}.`);
+      visaNotes.push(`Schengen: at most ${peak.used} of ${SCHENGEN_RULE.days} days in any ${SCHENGEN_RULE.windowDays}${peak.day !== null ? ` (on ${dayIso(peak.day)})` : ""}.`);
     }
-    visa.notes.push(SCHENGEN_SOURCE);
+    visa.notes.push(schengenSource());
     visa.notes.push(SCHENGEN_PRIOR_NOTE);
     // Buffers: a stay outside Schengen where a Schengen place would have broken 90/180.
     for (const ps of planned) {
@@ -1092,7 +1092,7 @@ function evaluate(P: Prepared, plan: PlanInput, id: string): ProposedRotation {
       const prevStay = planned[planned.indexOf(ps) - 1];
       const hadSchengenBefore = !!prevStay && inSchengen(prevStay.country);
       if (blocked && hadSchengenBefore && usedBefore >= SCHENGEN_RULE.days - SCHENGEN_COMFORT_DAYS * 2) {
-        ps.notes.push(`Schengen buffer: by ${ps.start} you'd have used ${usedBefore} of 90 days, so this stay is outside the area and lets the count fall.`);
+        ps.notes.push(`Schengen buffer: by ${ps.start} you'd have used ${usedBefore} of ${SCHENGEN_RULE.days} days, so this stay is outside the area and lets the count fall.`);
       }
     }
   }

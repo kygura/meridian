@@ -200,11 +200,11 @@ export function visaShifts(stays: WatchedStay[], prior: { country: string; start
         stayId: hit?.id ?? "",
         cityId: hit?.cityId ?? "",
         place: hit?.name ?? "Schengen Area",
-        title: `Schengen: ${v.days} days in the 180 to ${v.firstOver}, over 90`,
+        title: `Schengen: ${v.days} days in the ${SCHENGEN_RULE.windowDays} to ${v.firstOver}, over ${SCHENGEN_RULE.days}`,
         magnitude: v.days / SCHENGEN_RULE.days,
         action: "none",
         continuous: false,
-        evidence: [{ label: "Days inside the Schengen Area in any 180, your stays and past journeys counted", source: "Schengen Borders Code (EU) 2016/399, Art. 6", value: `${v.days} of 90` }],
+        evidence: [{ label: `Days inside the Schengen Area in any ${SCHENGEN_RULE.windowDays}, your stays and past journeys counted`, source: "Schengen Borders Code (EU) 2016/399, Art. 6", value: `${v.days} of ${SCHENGEN_RULE.days}` }],
       });
       continue;
     }

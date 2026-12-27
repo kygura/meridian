@@ -5,6 +5,8 @@ import { Badge, type BadgeTone } from "../../ui";
 import { IconExternal } from "../../ui/icons";
 import { STATUS_LABEL, limitLabel } from "../../lib/visa/rules";
 import { VISA_DISCLAIMER } from "../../lib/visa/data";
+import { ageLabel } from "../../lib/visa/ruleChecks";
+import { todayIso } from "../../lib/rotation";
 import type { StayVerdict, VerdictLevel, Violation } from "../../lib/visa/engine";
 import "./visa.css";
 
@@ -33,7 +35,7 @@ export function VerdictBadge({ v }: { v: Pick<StayVerdict, "level"> }) {
 }
 
 export function SourceLink({ title, url, checked }: { title: string; url?: string; checked?: string }) {
-  const label = `${title}${checked ? `, checked ${checked}` : ""}`;
+  const label = `${title}${checked ? `, checked ${checked}, ${ageLabel(checked, todayIso())}` : ""}`;
   if (!url) return <span className="visa-source">{label}</span>;
   return (
     <a className="visa-source" href={url} target="_blank" rel="noopener noreferrer">

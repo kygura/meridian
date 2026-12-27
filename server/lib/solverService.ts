@@ -25,6 +25,7 @@ import { inSchengen, sameCountry } from "../../src/lib/solver/visa.js";
 import { BUFFER_MAX_KM, borderRunOptions, schengenBuffers } from "../../src/lib/visa/engine.js";
 import { haversineKm } from "../../src/lib/geo.js";
 import { getVisaData } from "./visaData.js";
+import { loadRuleRecords } from "./visaRuleStore.js";
 import { getVisaSettings } from "./visaStore.js";
 import { suggestionPlaces } from "./visaService.js";
 import { passportCodes } from "../../src/lib/visa/settings.js";
@@ -170,6 +171,7 @@ export async function prepareSolve(req: SolveRequest, today = todayIso()): Promi
   // plan exists (Schengen buffers, border-run targets). Each added place is named in the notes.
   const prior = await priorPresence(rot.stays, start);
   const visaData = getVisaData();
+  await loadRuleRecords();
   const passports = passportCodes(await getVisaSettings().catch(() => null));
   const added = visaData && passports.length ? visaSuggestions(visaData, passports, reqs, s, start) : { reqs: [], notes: [] };
   reqs.push(...added.reqs);
@@ -366,5 +368,6 @@ export function visaSuggestions(data: NonNullable<ReturnType<typeof getVisaData>
 /** The owner's constraints with the visa module's limits for their passports (ADR 0012), for the re-plan check. */
 export async function ownerVisaConstraints(base: SolverSettings["constraints"], countries: string[], start: string) {
   const passports = passportCodes(await getVisaSettings().catch(() => null));
+  await loadRuleRecords();
   return visaConstraints(getVisaData(), passports, countries, start, base);
 }

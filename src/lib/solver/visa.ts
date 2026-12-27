@@ -18,7 +18,8 @@ export const SCHENGEN_RULE = { days: SCHENGEN.days, windowDays: SCHENGEN.windowD
 /** Schengen Area members in the city dataset's spelling, from data/visa-curated.json. */
 export const SCHENGEN_COUNTRIES: ReadonlySet<string> = new Set(SCHENGEN.memberNames);
 
-export const SCHENGEN_SOURCE = `Schengen Borders Code (EU) 2016/399, Art. 6: ${SCHENGEN.days} days in any ${SCHENGEN.windowDays}; members per the European Commission (checked ${SCHENGEN.checked})`;
+/** A function: the checked date moves when the monthly check confirms the rule (ADR 0029). */
+export const schengenSource = () => `Schengen Borders Code (EU) 2016/399, Art. 6: ${SCHENGEN.days} days in any ${SCHENGEN.windowDays}; members per the European Commission (checked ${SCHENGEN.checked})`;
 
 /**
  * Other spellings of one country (the city dataset mixes them, and rules are typed by hand),
