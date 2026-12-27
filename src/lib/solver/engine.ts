@@ -1078,7 +1078,7 @@ function evaluate(P: Prepared, plan: PlanInput, id: string): ProposedRotation {
     visa.schengen = { enabled: true, maxUsed: peak.used, marginDays: SCHENGEN_RULE.days - peak.used, peakOn: peak.day !== null ? dayIso(peak.day) : null };
     if (peak.used > 0) {
       visaScore = Math.min(visaScore, schengenScore(peak.used));
-      visaNotes.push(`Schengen: at most ${peak.used} of 90 days in any 180${peak.day !== null ? ` (on ${dayIso(peak.day)})` : ""}.`);
+      visaNotes.push(`Schengen: at most ${peak.used} of ${SCHENGEN_RULE.days} days in any ${SCHENGEN_RULE.windowDays}${peak.day !== null ? ` (on ${dayIso(peak.day)})` : ""}.`);
     }
     visa.notes.push(schengenSource());
     visa.notes.push(SCHENGEN_PRIOR_NOTE);
@@ -1092,7 +1092,7 @@ function evaluate(P: Prepared, plan: PlanInput, id: string): ProposedRotation {
       const prevStay = planned[planned.indexOf(ps) - 1];
       const hadSchengenBefore = !!prevStay && inSchengen(prevStay.country);
       if (blocked && hadSchengenBefore && usedBefore >= SCHENGEN_RULE.days - SCHENGEN_COMFORT_DAYS * 2) {
-        ps.notes.push(`Schengen buffer: by ${ps.start} you'd have used ${usedBefore} of 90 days, so this stay is outside the area and lets the count fall.`);
+        ps.notes.push(`Schengen buffer: by ${ps.start} you'd have used ${usedBefore} of ${SCHENGEN_RULE.days} days, so this stay is outside the area and lets the count fall.`);
       }
     }
   }

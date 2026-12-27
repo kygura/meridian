@@ -37,6 +37,8 @@ describe("visa routes", () => {
     expect((await req("PUT", "/api/visa/settings", { passports: [], residency: null, taxWatch: [] }, "wrong")).status).toBe(401);
     expect((await req("POST", "/api/visa/check", { stays: [] }, null)).status).toBe(401);
     expect((await req("GET", "/api/visa/days", undefined, null)).status).toBe(401);
+    expect((await req("GET", "/api/visa/rules", undefined, null)).status).toBe(401);
+    expect((await req("POST", "/api/visa/rules/checks", { results: [] }, null)).status).toBe(401);
   });
 
   it("saves passports, residency and watched countries, and refuses unknown codes", async () => {
@@ -86,5 +88,15 @@ describe("visa routes", () => {
     const runs = await (await req("POST", "/api/visa/border-runs", { cityId: hanoi.id, date: "2027-01-10" })).json();
     expect(runs.options.length).toBeGreaterThan(0);
     expect(runs.options[0].place.country).not.toBe("Vietnam");
+  });
+
+  it("lists the curated rules and records a check, which the browser's data then carries", async () => {
+    const { rules, runner } = await (await req("GET", "/api/visa/rules")).json();
+    expect(runner.mode).toBe("routine");
+    const r = rules.find((x: { kind: string }) => x.kind === "border-run");
+    expect((await req("POST", "/api/visa/rules/checks", { results: [] })).status).toBe(400);
+    const body = await (await req("POST", "/api/visa/rules/checks", { results: [{ id: r.id, outcome: "unreadable", reason: "timed out" }, { id: "nope", outcome: "unreadable", reason: "timed out" }] })).json();
+    expect(body).toMatchObject({ unreadable: [r.id], rejected: [{ id: "nope" }] });
+    expect((await (await req("GET", "/api/visa/data")).json()).ruleRecords[r.id].failed.reason).toBe("timed out");
   });
 });

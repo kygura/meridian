@@ -6,6 +6,7 @@ import { listJourneys } from "../../../lib/journalApi";
 import { getCandidatePool } from "../../../lib/bridgesApi";
 import { preferenceLabel, regionOptions } from "../../../lib/solver/prefs";
 import { parseDaysInWindow, type PoolEntry, type SolverSettings } from "../../../lib/solver/settings";
+import { SCHENGEN } from "../../../lib/visa/data";
 import type { Preference, Weights } from "../../../lib/solver/types";
 import type { PlaceProfile, RotationStay } from "../../../lib/rotation";
 
@@ -275,7 +276,7 @@ export function SetupForm({ settings, onChange, stays, places }: SetupFormProps)
       <Disclosure summary="Rules">
         <div className="solve-rules">
           <Check checked={k.schengen} onChange={(v) => setK({ schengen: v })}>
-            Schengen 90 days in any 180 <span className="solve-fine">(used only while no passport is set in Settings › Visas; with one, Schengen follows your passport. Past days count only from your rotation and journal, anything else as zero)</span>
+            Schengen {SCHENGEN.days} days in any {SCHENGEN.windowDays} <span className="solve-fine">(used only while no passport is set in Settings › Visas; with one, Schengen follows your passport. Past days count only from your rotation and journal, anything else as zero)</span>
           </Check>
           <Check checked={k.avoidIsHard} onChange={(v) => setK({ avoidIsHard: v })}>
             Never place a stay in months you avoid
