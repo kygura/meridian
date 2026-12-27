@@ -16,7 +16,7 @@ import { IconPlane, IconPlus, IconTrips } from "../../../ui/icons";
 import type { Trip } from "../../../types";
 import type { FlightHub } from "../../../lib/geo";
 import type { Booking } from "../../../lib/bookingApi";
-import { StatusBadge, TripDot, useHubs, useLandmass } from "./parts";
+import { StatusBadge, TripDot, useHubs, useGeo } from "./parts";
 import { seasonText } from "../../../lib/season";
 import Suggested from "./Suggested";
 import SavedPlaces from "./SavedPlaces";
@@ -92,8 +92,8 @@ export default function UpcomingList() {
 
 function TripCard({ trip, hubs, bookings }: { trip: Trip; hubs: FlightHub[]; bookings: Booking[] }) {
   const home = useMeridianStore((s) => s.homeDeparture);
-  const landmassOf = useLandmass();
-  const route = useMemo(() => tripRoute(trip, home, hubs, landmassOf), [trip, home, hubs, landmassOf]);
+  const geoOf = useGeo();
+  const route = useMemo(() => tripRoute(trip, home, hubs, geoOf), [trip, home, hubs, geoOf]);
   const totals = tripTotals(route.all);
   const money = useTripMoney();
   // "Booked" means a real booking recorded on the leg; test bookings are named as such.

@@ -8,10 +8,11 @@
 // Contract: every exported tool function is error-shaped, never throws, and
 // never logs secrets.
 
+import { hasOwnAirport } from "../../../src/lib/airport.js";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { z } from "zod";
-import { cityForIata, getCities, getCityById } from "../cities.js";
+import { allPlaces, cityForIata, getCities, getCityById } from "../cities.js";
 import { computeFullScore } from "../scoring.js";
 import { placeDataInfo, placeFacts, type Fact, type FactGranularity, type PlaceFacts } from "../placeData.js";
 import { ensureDataDir } from "../paths.js";
@@ -102,15 +103,19 @@ function toPlaceResult(city: City, score: ReturnType<typeof computeFullScore>, f
 export async function searchPlaces(params: SearchPlacesParams): Promise<PlaceResult[]> {
   try {
     const limit = Math.max(1, Math.min(params.limit ?? 8, 8));
-    let pool: City[] = getCities();
+    // Towns and regions (ADR 0030) answer to their name; a search by trait keeps to the cities, which have the data for it.
+    let pool: City[] = params.query?.trim() ? allPlaces() : getCities();
 
     const query = params.query?.trim().toLowerCase();
     if (query) {
       pool = pool.filter(
-        (c) =>
-          c.name.toLowerCase().includes(query) ||
-          c.iata?.toLowerCase() === query ||
-          c.country.toLowerCase().includes(query)
+        (c) => {
+          const name = c.name.toLowerCase();
+          // An added place by the start of a word in its name only: "Tokyo" is not Nishitokyo, and
+          // "Portugal" or "FAO" is not every village there.
+          if (c.kind) return ` ${name}`.includes(` ${query}`);
+          return name.includes(query) || (hasOwnAirport(c) && c.iata?.toLowerCase() === query) || c.country.toLowerCase().includes(query);
+        }
       );
     }
 
@@ -137,7 +142,9 @@ export async function searchPlaces(params: SearchPlacesParams): Promise<PlaceRes
     }
 
     // Scored cities first (best first); cities with too little data for a score go last, by name.
-    scored.sort((a, b) => (b.score.overall ?? -1) - (a.score.overall ?? -1) || a.city.name.localeCompare(b.city.name));
+    // A place called exactly what was asked comes before one that only contains it.
+    const exact = (c: City) => Number(c.name.toLowerCase() === query);
+    scored.sort((a, b) => exact(b.city) - exact(a.city) || (b.score.overall ?? -1) - (a.score.overall ?? -1) || a.city.name.localeCompare(b.city.name));
 
     return scored.slice(0, limit).map((e) => toPlaceResult(e.city, e.score, e.facts));
   } catch (err) {

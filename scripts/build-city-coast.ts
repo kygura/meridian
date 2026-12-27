@@ -12,7 +12,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
-import { getCities, loadCities } from "../server/lib/cities.ts";
+import { allPlaces, loadCities } from "../server/lib/cities.ts";
 
 const NE_VERSION = "v5.1.2";
 const NE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_coastline.geojson`;
@@ -77,7 +77,7 @@ async function main() {
   const segs = await loadSegments();
   const grid = index(segs);
   const out: Record<string, number> = {};
-  for (const c of getCities()) {
+  for (const c of allPlaces()) {
     const reachX = Math.ceil(MAX_KM / (111.32 * Math.max(0.1, Math.cos((c.lat * Math.PI) / 180))) / CELL);
     const reachY = Math.ceil(MAX_KM / 110.57 / CELL);
     const cx = Math.floor(c.lng / CELL);
@@ -95,7 +95,7 @@ async function main() {
     cities: out,
   };
   writeFileSync(join(process.cwd(), "data/city-coast.json"), JSON.stringify(file));
-  console.log(`${Object.keys(out).length} of ${getCities().length} cities within ${MAX_KM} km of the coast`);
+  console.log(`${Object.keys(out).length} of ${allPlaces().length} cities within ${MAX_KM} km of the coast`);
 }
 
 main().catch((e) => {

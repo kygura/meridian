@@ -2,6 +2,7 @@
 // Wikidata parsing helpers and the city index that places coordinates and countries on
 // Meridian cities. No source-specific logic lives here.
 
+import { hasOwnAirport } from "../../../src/lib/airport.js";
 import type { City, MeridianEvent } from "../../../src/types.js";
 import { haversineKm } from "../../../src/lib/geo.js";
 
@@ -197,7 +198,7 @@ export function buildCityIndex(cities: City[]): CityIndex {
       if (la < -90 || la > 90) continue;
       for (let ln = ln0 - dLng; ln <= ln0 + dLng; ln++) {
         for (const c of cells.get(cellKey(la, ln)) ?? []) {
-          if (airportOnly && !c.iata) continue;
+          if (airportOnly && !hasOwnAirport(c)) continue;
           const d = haversineKm([p.lng, p.lat], [c.lng, c.lat]);
           if (d <= radiusKm) out.push({ c, d });
         }
@@ -217,8 +218,8 @@ export function buildCityIndex(cities: City[]): CityIndex {
   const hubs = new Map<string, City>();
   for (const [k, list] of byCountry) {
     const capital = list.find((c) => c.capital);
-    const airports = list.filter((c) => c.iata).sort(bySize);
-    const hub = capital?.iata ? capital : (airports[0] ?? capital ?? [...list].sort(bySize)[0]);
+    const airports = list.filter(hasOwnAirport).sort(bySize);
+    const hub = capital && hasOwnAirport(capital) ? capital : (airports[0] ?? capital ?? [...list].sort(bySize)[0]);
     if (hub) hubs.set(k, hub);
   }
 
@@ -240,7 +241,7 @@ export function buildCityIndex(cities: City[]): CityIndex {
       const out: City[] = [];
       const capital = list.find((c) => c.capital);
       if (capital) out.push(capital);
-      for (const c of list.filter((x) => x.iata).sort(bySize)) {
+      for (const c of list.filter(hasOwnAirport).sort(bySize)) {
         if (out.length >= airports + (capital ? 1 : 0)) break;
         // A neighbouring city of one already chosen (New Delhi and Delhi) is the same place for a traveller.
         if (!out.some((o) => o === c || haversineKm([o.lng, o.lat], [c.lng, c.lat]) < NEIGHBOUR_KM)) out.push(c);

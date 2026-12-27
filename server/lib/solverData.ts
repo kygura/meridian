@@ -164,6 +164,7 @@ export async function buildCandidates(reqs: CandidateRequest[], profiles: PlaceP
         region: regionForCountry(city.country, city.lat, city.lng),
         risks,
         landmass: city.landmass,
+        airportKm: city.airportKm,
         inPool: r.inPool,
       };
     })

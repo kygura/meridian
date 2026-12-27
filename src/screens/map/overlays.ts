@@ -1,7 +1,9 @@
+import { hasOwnAirport } from "../../lib/airport";
 import type maplibregl from "maplibre-gl";
 import { buildJourneyArcs } from "../../lib/journeyArcs";
 import { flightPath, greatCirclePoints, type FlightHub, type LngLat } from "../../lib/geo";
 import { MODE_LABEL, tripLegs } from "../../lib/legs";
+import { geoFromCities } from "../../lib/tripPlan";
 import { resolveTripColor, TRIP_COLORS, tripColorHex } from "../../lib/tripColors";
 import type { Booking } from "../../lib/bookingApi";
 import type { City, Journey, LegMode, Trip } from "../../types";
@@ -138,8 +140,8 @@ export function hubsOf(cities: City[]): FlightHub[] {
 /** 0 = always shown (capitals, big hubs, megacities) ... 3 = only when zoomed in. */
 export function cityRank(c: City): 0 | 1 | 2 | 3 {
   if (c.capital || c.hub === "large" || c.population >= 5_000_000) return 0;
-  if (c.iata || c.population >= 1_000_000) return 1;
-  if (c.population >= 300_000) return 2;
+  if (hasOwnAirport(c) || c.population >= 1_000_000) return 1;
+  if (c.prominent || c.population >= 300_000) return 2;
   return 3;
 }
 
@@ -198,16 +200,14 @@ export function buildPast(journeys: Journey[], cities: City[]) {
 
 export function buildPlanned(trips: Trip[], cities: City[]) {
   const hubs = hubsOf(cities);
-  const landmass = new Map<string, number>();
-  for (const c of cities) if (c.landmass !== undefined) landmass.set(c.id, c.landmass);
-  const landmassOf = (id: string) => landmass.get(id);
+  const geoOf = geoFromCities(cities);
   const routes: RouteDatum[] = [];
   const nodes: NodeDatum[] = [];
   for (const trip of trips) {
     const color = resolveTripColor(trip.color);
     const confirmed = trip.status === "confirmed" && trip.origin !== "agent";
     const suggested = trip.origin === "agent";
-    for (const leg of tripLegs(trip.nodes, hubs, landmassOf)) {
+    for (const leg of tripLegs(trip.nodes, hubs, geoOf)) {
       const a = leg.from;
       const b = leg.to;
       // Train, bus, ferry and road legs go point to point; only flights route through a hub.
@@ -226,7 +226,7 @@ export function buildPlanned(trips: Trip[], cities: City[]) {
 
 export function buildBookings(bookings: Booking[], cities: City[]): BookingDatum[] {
   const byIata = new Map<string, City>();
-  for (const c of cities) if (c.iata && !byIata.has(c.iata)) byIata.set(c.iata, c);
+  for (const c of cities) if (c.iata && hasOwnAirport(c) && !byIata.has(c.iata)) byIata.set(c.iata, c);
   const hubs = hubsOf(cities);
   const out: BookingDatum[] = [];
   for (const b of bookings) {

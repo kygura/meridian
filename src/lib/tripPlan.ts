@@ -3,7 +3,7 @@
 
 import type { FlightHub } from "./geo";
 import { findLegBooking, type Booking } from "./bookingApi";
-import type { LandmassOf, TripLeg } from "./legs";
+import type { GeoOf, TripLeg } from "./legs";
 import type { City, ShortlistEntry, Trip, TripNode } from "../types";
 
 // Legs, routes, modes and totals live in lib/legs (pure, shared with the server).
@@ -27,10 +27,9 @@ export function hubsFromCities(cities: City[]): FlightHub[] {
     .map((c) => ({ coord: [c.lng, c.lat] as [number, number], label: c.iata! }));
 }
 
-/** City id → landmass group, for defaulting a leg's transport mode (lib/legs). */
-export function landmassFromCities(cities: City[]): LandmassOf {
-  const map = new Map<string, number>();
-  for (const c of cities) if (c.landmass !== undefined) map.set(c.id, c.landmass);
+/** City id → landmass group and distance to its airport, for a leg's mode and estimates (lib/legs). */
+export function geoFromCities(cities: City[]): GeoOf {
+  const map = new Map(cities.map((c) => [c.id, c]));
   return (id) => map.get(id);
 }
 

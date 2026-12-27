@@ -22,7 +22,7 @@
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import tzlookup from "@photostructure/tz-lookup";
-import { loadCities, getCities } from "../server/lib/cities.ts";
+import { loadCities, allPlaces } from "../server/lib/cities.ts";
 
 const NE_VERSION = "v5.1.2";
 const NE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_land.geojson`;
@@ -145,7 +145,7 @@ function near(grid: Map<string, number[][]>, x: number, y: number, km: number, c
 
 async function main() {
   loadCities();
-  const cities = getCities();
+  const cities = allPlaces();
   const polys = await loadLand();
   console.log(`[city-geo] ${polys.length} land polygons, ${cities.length} cities`);
   const grid = coastGrid(polys);

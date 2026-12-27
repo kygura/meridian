@@ -46,6 +46,7 @@ Live: https://meridian-virid-nine.vercel.app
 ## Data sources
 
 - Cities: `data/worldcities.csv` (name, coordinates, country, population; origin not recorded in this repo), matched to airports from [OurAirports](https://ourairports.com/data/) and capitals from [mledoze/countries](https://github.com/mledoze/countries).
+- Towns, islands and regions beyond that list: `data/places.json`, from [Wikidata](https://www.wikidata.org/) (CC0), chosen by [Wikivoyage](https://www.wikivoyage.org/) coverage. Rebuilt with `npm run build:places`; method in ADR 0030.
 - Country outlines: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries (public domain), with small islands it lacks (Lampedusa, Incheon, Fernando de Noronha…) taken from 1:10m. Built into `public/geo/countries.json` by `npm run build:countries`.
 - Native city names: [Wikidata](https://www.wikidata.org/) (CC0), matched through [GeoNames](https://www.geonames.org/) ids (CC BY 4.0). Rebuilt with `scripts/build-native-names.ts`.
 - Events, fetched or computed at run time and cached in the document store (`events-live.json`, nothing committed; refreshed by the `events` job and, for the sources that are due, by requests). Status per source: `GET /api/overlays/events/status`. Method in ADR 0021.
@@ -88,6 +89,7 @@ To use the journal, trips sync, bookings, Repeat a trip and Watches, set `MERIDI
 | `npm run build:data` | Rebuild `data/airports.json` (needs Bun) |
 | `npm run build:place-data` | Rebuild `data/country-data.json` and `data/city-data.json` from Eurostat, World Bank, Ookla and Wikipedia (hours; `PAGEVIEW_MAX`, `OOKLA_QUARTER` limit it; cached in `data/cache/realdata`) |
 | `npm run build:visa` | Rebuild `data/visa-requirements.json` from Passport Index Data (pinned commit; `PASSPORT_INDEX_REF` to move it) and the FCDO's passport-validity pages; cached in `data/cache/visa` |
+| `npm run build:places` | Rebuild `data/places.json` from Wikidata; then run `build-city-geo.ts` and `build:coast` for the new places. Answers are cached in `data/cache/places`; delete it to fetch again (slow, Wikidata limits the rate) |
 | `npm run build:coast` | Rebuild `data/city-coast.json` (distance to the sea for cities within 100 km) from Natural Earth's 1:10m coastline |
 | `npm run build:seasonality` | Rebuild `data/seasonality.json` from Open-Meteo (needs Bun) |
 | `npm run backfill:climate` | Fill `data/climate-normals.json` (monthly PM2.5, weekly normals) cell by cell within Open-Meteo's free-tier limits; resumable. `-- --wait` sleeps through limits, `-- --dry-run` prints the plan |

@@ -1,3 +1,4 @@
+import { borrowedAirport } from "../../lib/airport";
 import "./map.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMeridianStore } from "../../store";
@@ -91,7 +92,7 @@ export default function CityPanel({ cityId, onClose }: CityPanelProps) {
       description={
         <span className="map-city-sub">
           <span>{country}</span>
-          {city.iata ? <span className="iata">{city.iata}</span> : null}
+          {borrowedAirport(city) ? <span>{borrowedAirport(city)}</span> : city.iata ? <span className="iata">{city.iata}</span> : null}
         </span>
       }
     >

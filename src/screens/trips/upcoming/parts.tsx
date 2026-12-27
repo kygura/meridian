@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Badge, type BadgeTone } from "../../../ui";
 import { useMeridianStore } from "../../../store";
 import { tripColorVar } from "../../../lib/tripColors";
-import { hubsFromCities, landmassFromCities, STATUS_LABEL } from "../../../lib/tripPlan";
+import { hubsFromCities, geoFromCities, STATUS_LABEL } from "../../../lib/tripPlan";
 import type { Trip } from "../../../types";
 
 const STATUS_TONE: Record<Trip["status"], BadgeTone> = {
@@ -38,10 +38,10 @@ export function useHubs() {
   return useMemo(() => hubsFromCities(cities), [cities]);
 }
 
-/** City id → landmass group, for defaulting a leg's transport mode (lib/legs). */
-export function useLandmass() {
+/** City id → landmass and airport distance, for a leg's mode and estimates (lib/legs). */
+export function useGeo() {
   const cities = useMeridianStore((s) => s.cities);
-  return useMemo(() => landmassFromCities(cities), [cities]);
+  return useMemo(() => geoFromCities(cities), [cities]);
 }
 
 /** Loaded cities by id: country and time zone for search links and the calendar. */

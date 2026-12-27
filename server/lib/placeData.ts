@@ -3,6 +3,8 @@
 // by scripts/build-place-data.ts. Every fact carries its source, year and how local it is
 // (city, region or country). A fact the sources don't have is null: nothing is filled in.
 
+import { countryKey } from "../../src/lib/countryNames.js";
+import { getCities, getCityById } from "./cities.js";
 import { readFileSync } from "fs";
 import { join } from "path";
 import type { City } from "../../src/types.js";
@@ -138,10 +140,27 @@ export function regionOf(cityId: string): { code: string; name: string } | null 
 }
 
 /** Everything measured about one city. Fields are null where there is no data. */
+/** ISO 3 code by country, from the cities that have a row: a place added since (ADR 0030) has its country's figures. */
+let codes: Map<string, string> | undefined;
+function countryCodeOf(cityId: string): string | undefined {
+  const place = getCityById(cityId);
+  if (!place) return undefined;
+  if (!codes) {
+    codes = new Map();
+    const rows = load()?.city.cities ?? {};
+    for (const c of getCities()) {
+      const code = rows[c.id]?.c;
+      if (code && !codes.has(countryKey(c.country))) codes.set(countryKey(c.country), code);
+    }
+  }
+  return codes.get(countryKey(place.country));
+}
+
 export function placeFacts(city: Pick<City, "id" | "population">, cityName?: (id: string) => string | undefined): PlaceFacts {
   const d = load();
   const row = d?.city.cities[city.id];
-  const country = row?.c ? d?.country.countries[row.c] : undefined;
+  const code = row?.c ?? countryCodeOf(city.id);
+  const country = code ? d?.country.countries[code] : undefined;
   const region = row?.r ? d?.country.regions[row.r] : undefined;
   const anchor = d?.country.anchor;
   const period = d?.country.sources.internet?.name.match(/(\d{4} Q\d)/)?.[1] ?? null;

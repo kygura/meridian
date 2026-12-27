@@ -32,11 +32,12 @@ const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: 
 /** From this zoom the coast and water-lining switch to the full-detail outline. */
 const DETAIL_ZOOM = 4;
 
-/** Label tiers: rank -> minimum zoom. Rank 3 cities never get a label. */
+/** Label tiers: rank -> minimum zoom. Rank 3 is the towns and small cities. */
 const LABEL_TIERS: [number, number][] = [
   [0, 3],
   [1, 4.5],
   [2, 6],
+  [3, 7.5],
 ];
 
 /** "30°N", "15°W", "0°", "180°": the graticule's degree ticks. */
@@ -328,7 +329,6 @@ export function repaintBasemap(map: maplibregl.Map, colors: MapColors): void {
   }
 }
 
-/** City label points (ranks 0-2 only). */
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /**
@@ -340,7 +340,7 @@ export function labelFeatures(cities: City[]): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
   for (const c of cities) {
     const rank = cityRank(c);
-    if (rank > 2 || !Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
+    if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
     const props: Record<string, unknown> = { name: c.name, rank, pop: c.population };
     if (c.nativeName) {
       props.native = c.nativeName;
@@ -364,7 +364,7 @@ export function labelText(names: CityNames): maplibregl.ExpressionSpecification 
   return ["get", "name"];
 }
 
-export const CITY_LABEL_LAYERS = ["city-labels-0", "city-labels-1", "city-labels-2"] as const;
+export const CITY_LABEL_LAYERS = ["city-labels-0", "city-labels-1", "city-labels-2", "city-labels-3"] as const;
 
 export interface TintOptions {
   mode: ClimateMode;

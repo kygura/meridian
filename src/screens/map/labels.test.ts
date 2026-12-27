@@ -24,8 +24,10 @@ describe("city label features", () => {
     expect(paris).not.toHaveProperty("native");
   });
 
-  it("skips cities too small to label", () => {
-    expect(labelFeatures([city("Hamlet", undefined, { population: 1000 })]).features).toHaveLength(0);
+  it("labels a small town in the last tier, and a well-known one a tier earlier", () => {
+    const rank = (over: Partial<City>) => labelFeatures([city("Town", undefined, { population: 1000, iata: "FAO", airportKm: 31, ...over })]).features[0].properties?.rank;
+    expect(rank({})).toBe(3);
+    expect(rank({ prominent: true })).toBe(2);
   });
 });
 

@@ -19,8 +19,14 @@ export function isLegMode(m: unknown): m is LegMode {
   return typeof m === "string" && (LEG_MODES as string[]).includes(m);
 }
 
-/** A city's landmass group (City.landmass), or undefined when it isn't known. */
-export type LandmassOf = (cityId: string) => number | undefined;
+/** What a leg needs to know about where a city is. */
+export interface CityGeo {
+  /** Landmass group (City.landmass), when known. */
+  landmass?: number;
+  /** Straight-line km from the city to the airport it flies from (City.airportKm). */
+  airportKm?: number;
+}
+export type GeoOf = (cityId: string) => CityGeo | undefined;
 
 // ── Default mode ─────────────────────────────────────────────────────
 // By distance, and by whether the two cities share a landmass (Natural Earth, via
@@ -44,14 +50,17 @@ export interface ModeChoice {
   reason: string;
 }
 
+/** Both ends have an airport to use, and not the same one (Tavira and Lagos share Faro's). */
+const airportsDiffer = (from: TripNode, to: TripNode) => Boolean(from.iata && to.iata && from.iata !== to.iata);
+
 function groundByDistance(km: number): LegMode {
   return km <= DRIVE_MAX_KM ? "drive" : km <= BUS_MAX_KM ? "bus" : "train";
 }
 
-export function defaultLegMode(from: TripNode, to: TripNode, km: number, landmassOf?: LandmassOf): ModeChoice {
-  const canFly = Boolean(from.iata && to.iata);
-  const a = landmassOf?.(from.cityId);
-  const b = landmassOf?.(to.cityId);
+export function defaultLegMode(from: TripNode, to: TripNode, km: number, geoOf?: GeoOf): ModeChoice {
+  const canFly = airportsDiffer(from, to);
+  const a = geoOf?.(from.cityId)?.landmass;
+  const b = geoOf?.(to.cityId)?.landmass;
   if (a !== undefined && b !== undefined) {
     if (a !== b) {
       if (km <= FERRY_MAX_KM) return { mode: "ferry", reason: "sea crossing, close enough for a ferry" };
@@ -124,6 +133,24 @@ export function estimateGroundLeg(mode: Exclude<LegMode, "flight">, straightKm: 
 export const FLIGHT_METHOD =
   "Rough estimate, not a fare: great-circle distance at 830 km/h plus 36 min, and $45 + $0.11 per km one way in economy.";
 
+/** Closer than this, the way to the airport is part of any flight and is not listed. */
+export const TRANSFER_MIN_KM = 25;
+
+export interface AirportTransfer {
+  place: string;
+  iata: string;
+  /** Straight-line km between the place and the airport. */
+  km: number;
+}
+
+/** The ends of a flight whose airport is in another place: that way is on the ground (or by boat). */
+export function airportTransfers(from: TripNode, to: TripNode, geoOf?: GeoOf): AirportTransfer[] {
+  return [from, to].flatMap((n) => {
+    const km = geoOf?.(n.cityId)?.airportKm;
+    return n.iata && km !== undefined && km >= TRANSFER_MIN_KM ? [{ place: n.name, iata: n.iata, km }] : [];
+  });
+}
+
 // ── Legs and routes ──────────────────────────────────────────────────
 
 export interface TripLeg {
@@ -145,6 +172,8 @@ export interface TripLeg {
   method: string;
   /** A booking made elsewhere and recorded on this leg. */
   record?: LegRecord;
+  /** Flights: the way between a place and the airport it uses, when that is elsewhere. Counted in hours and cost. */
+  transfers?: AirportTransfer[];
   /** A flight between two airports: it can be searched and booked. */
   bookable: boolean;
 }
@@ -195,24 +224,27 @@ export function buildLeg(
   to: TripNode,
   hubs: FlightHub[] = [],
   plan?: LegPlan,
-  landmassOf?: LandmassOf
+  geoOf?: GeoOf
 ): TripLeg {
   const straight = haversineKm([from.lng, from.lat], [to.lng, to.lat]);
-  const choice = defaultLegMode(from, to, straight, landmassOf);
+  const choice = defaultLegMode(from, to, straight, geoOf);
   const own = matchingPlan(plan, from);
   const mode = own?.mode ?? choice.mode;
   const record = hasRecord(own?.booked) ? own!.booked : undefined;
   const common = { index, from, to, mode, modeIsDefault: !own?.mode, modeReason: choice.reason, record };
   if (mode === "flight") {
     const path = flightPath([from.lng, from.lat], [to.lng, to.lat], hubs);
+    const transfers = airportTransfers(from, to, geoOf);
+    const ground = transfers.map((t) => estimateGroundLeg("drive", t.km));
     return {
       ...common,
       km: Math.round(path.distanceKm),
-      hours: estimateFlightHours(path.distanceKm),
-      cost: estimateLegCostUSD(path.distanceKm),
+      hours: ground.reduce((s, g) => s + g.hours, estimateFlightHours(path.distanceKm)),
+      cost: ground.reduce((s, g) => s + g.cost, estimateLegCostUSD(path.distanceKm)),
       via: path.via,
-      method: FLIGHT_METHOD,
-      bookable: Boolean(from.iata && to.iata),
+      ...(transfers.length ? { transfers } : {}),
+      method: [FLIGHT_METHOD, ...transfers.map((t, i) => `${t.place} uses ${t.iata}, ${Math.round(t.km)} km away in a straight line: about ${ground[i].km} km on the ground is added at the rate for a drive.`)].join(" "),
+      bookable: airportsDiffer(from, to),
     };
   }
   const e = estimateGroundLeg(mode, straight);
@@ -220,9 +252,9 @@ export function buildLeg(
 }
 
 /** One leg per pair of consecutive stops, with time, distance and a cost estimate. */
-export function tripLegs(nodes: TripNode[], hubs: FlightHub[] = [], landmassOf?: LandmassOf): TripLeg[] {
+export function tripLegs(nodes: TripNode[], hubs: FlightHub[] = [], geoOf?: GeoOf): TripLeg[] {
   const out: TripLeg[] = [];
-  for (let i = 0; i < nodes.length - 1; i++) out.push(buildLeg(i, nodes[i], nodes[i + 1], hubs, nodes[i + 1].travel, landmassOf));
+  for (let i = 0; i < nodes.length - 1; i++) out.push(buildLeg(i, nodes[i], nodes[i + 1], hubs, nodes[i + 1].travel, geoOf));
   return out;
 }
 
@@ -231,19 +263,19 @@ export function tripRoute(
   trip: Pick<Trip, "nodes" | "departure" | "returnHome" | "homeLeg">,
   home?: TripNode | null,
   hubs: FlightHub[] = [],
-  landmassOf?: LandmassOf
+  geoOf?: GeoOf
 ): TripRoute {
   const departure = tripDeparture(trip, home);
   const nodes = trip.nodes;
-  const legs = tripLegs(nodes, hubs, landmassOf);
+  const legs = tripLegs(nodes, hubs, geoOf);
   if (nodes.length === 0) return { departure, legs, all: legs };
   const first = nodes[0];
   const last = nodes[nodes.length - 1];
   const outbound =
-    first.cityId !== departure.cityId ? buildLeg(OUTBOUND_LEG, departure, first, hubs, first.travel, landmassOf) : undefined;
+    first.cityId !== departure.cityId ? buildLeg(OUTBOUND_LEG, departure, first, hubs, first.travel, geoOf) : undefined;
   const inbound =
     trip.returnHome !== false && last.cityId !== departure.cityId
-      ? buildLeg(RETURN_LEG, last, departure, hubs, trip.homeLeg, landmassOf)
+      ? buildLeg(RETURN_LEG, last, departure, hubs, trip.homeLeg, geoOf)
       : undefined;
   const all = [...(outbound ? [outbound] : []), ...legs, ...(inbound ? [inbound] : [])];
   return { departure, outbound, legs, inbound, all };

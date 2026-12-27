@@ -15,6 +15,7 @@
     "test": "vitest run",
     "build:data": "bun scripts/build-airports.mjs",
     "build:place-data": "tsx scripts/build-place-data.ts",
+    "build:places": "tsx scripts/build-places.ts",
     "build:coast": "tsx scripts/build-city-coast.ts",
     "build:countries": "tsx scripts/build-countries.ts",
     "build:visa": "tsx scripts/build-visa-data.ts",

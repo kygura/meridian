@@ -21,7 +21,7 @@ import {
 import { IconCalendar, IconExternal, IconPlus, IconTrips } from "../../ui/icons";
 import { useMeridianStore } from "../../store";
 import { fetchSeasonality } from "../../lib/seasonalityApi";
-import { hubsFromCities, landmassFromCities, formatFlightTime } from "../../lib/tripPlan";
+import { hubsFromCities, geoFromCities, formatFlightTime } from "../../lib/tripPlan";
 import { MODE_LABEL } from "../../lib/legs";
 import {
   FIT_LABEL,
@@ -101,8 +101,8 @@ export default function RotationScreen() {
   }, [cityIds, seasonality, mergeSeasonality]);
 
   const hubs = useMemo(() => hubsFromCities(cities), [cities]);
-  const landmassOf = useMemo(() => landmassFromCities(cities), [cities]);
-  const legs = useMemo(() => rotationLegs(stays, hubs, landmassOf), [stays, hubs, landmassOf]);
+  const geoOf = useMemo(() => geoFromCities(cities), [cities]);
+  const legs = useMemo(() => rotationLegs(stays, hubs, geoOf), [stays, hubs, geoOf]);
   const fits = useMemo(
     () => new Map(stays.map((s) => [s.id, stayFit(s, profiles.get(s.place.cityId), (id) => seasonality[id])])),
     [stays, profiles, seasonality]

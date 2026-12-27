@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Card, CitySearch, Dialog, ErrorState, Field, Input, SectionHeader, Spinner, toast } from "../../../ui";
 import { IconSparkle } from "../../../ui/icons";
 import { useMeridianStore } from "../../../store";
-import { hubsFromCities, landmassFromCities } from "../../../lib/tripPlan";
+import { hubsFromCities, geoFromCities } from "../../../lib/tripPlan";
 import { formatShortDate, rotationLegs, type PlaceProfile, type RotationStay } from "../../../lib/rotation";
 import { acceptRotation, evaluateRotation, getSolverSettings, saveSolverSettings, solveRotation, type SolveResponse } from "../../../lib/solverApi";
 import { planOf, proposalAsStays, replacedByAccept, runId, swapStay } from "../../../lib/solver/view";
@@ -54,11 +54,11 @@ export function SolvePanel({ stays, places, today, hasStart, onAccepted }: Solve
   }, []);
 
   const hubs = useMemo(() => hubsFromCities(cities), [cities]);
-  const landmassOf = useMemo(() => landmassFromCities(cities), [cities]);
+  const geoOf = useMemo(() => geoFromCities(cities), [cities]);
   const placeMap = useMemo(() => new Map((result?.places ?? []).map((p) => [p.cityId, p])), [result]);
   const shown = proposals[selected];
   const mapStays = useMemo(() => (shown ? proposalAsStays(shown, placeMap) : []), [shown, placeMap]);
-  const mapLegs = useMemo(() => rotationLegs(mapStays, hubs, landmassOf), [mapStays, hubs, landmassOf]);
+  const mapLegs = useMemo(() => rotationLegs(mapStays, hubs, geoOf), [mapStays, hubs, geoOf]);
 
   if (loadError) return <ErrorState message={loadError} onRetry={() => location.reload()} />;
   if (!settings) return <Spinner label="Loading the solver" />;

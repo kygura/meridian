@@ -27,7 +27,7 @@ import {
 } from "../../../ui";
 import { IconCopy, IconMap, IconSparkle, IconTrash, IconTrips } from "../../../ui/icons";
 import type { Trip } from "../../../types";
-import { useCityIndex, useHubs, useLandmass } from "./parts";
+import { useCityIndex, useHubs, useGeo } from "./parts";
 import { ItineraryCard } from "./itinerary";
 import { SharingCard } from "./sharing";
 import { CostsCard } from "./costs";
@@ -68,7 +68,7 @@ export default function TripEditor({ tripId }: TripEditorProps) {
   const trip = useMeridianStore((s) => s.trips.find((t) => t.id === tripId));
   const bookings = useMeridianStore((s) => s.bookings);
   const hubs = useHubs();
-  const landmassOf = useLandmass();
+  const geoOf = useGeo();
   const cityIdx = useCityIndex();
   const home = useMeridianStore((s) => s.homeDeparture);
   const isDesktop = useIsDesktop();
@@ -80,7 +80,7 @@ export default function TripEditor({ tripId }: TripEditorProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId, Boolean(trip)]);
 
-  const route = useMemo(() => (trip ? tripRoute(trip, home, hubs, landmassOf) : null), [trip, home, hubs, landmassOf]);
+  const route = useMemo(() => (trip ? tripRoute(trip, home, hubs, geoOf) : null), [trip, home, hubs, geoOf]);
   const totals = tripTotals(route?.all ?? []);
 
   if (!trip || !route) {

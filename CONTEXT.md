@@ -17,6 +17,14 @@ A destination row from the world cities dataset, matched to a primary airport (I
 where one exists. The unit everything else references by `cityId`.
 _Avoid_: place (see Open Place), destination, location
 
+**Added Place** (ADR 0030):
+A City with a `kind`: a town, or a region or island people travel to as one place (the Algarve), from
+`data/places.json` rather than the world cities dataset. It has country figures, not city ones.
+
+**Borrowed Airport** (ADR 0030):
+The nearest airport to a City that has none of its own, with the distance to it (Tavira: FAO, 31 km).
+Flights are searched from it and the way there is added to the leg. It never makes the City stand for the airport.
+
 **Region**:
 A continent or subregion grouping of cities, used for aggregate views.
 

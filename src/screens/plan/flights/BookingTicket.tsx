@@ -1,3 +1,4 @@
+import { hasOwnAirport } from "../../../lib/airport";
 import { useState } from "react";
 import type { Booking } from "../../../lib/bookingApi";
 import { useMeridianStore } from "../../../store";
@@ -11,8 +12,8 @@ export function BookingTicket({ booking }: { booking: Booking }) {
   const cities = useMeridianStore((s) => s.cities);
   const [copied, setCopied] = useState(false);
   const cancelled = booking.status === "cancelled";
-  const from = cities.find((c) => c.iata === booking.leg.originIata);
-  const to = cities.find((c) => c.iata === booking.leg.destinationIata);
+  const from = cities.find((c) => hasOwnAirport(c) && c.iata === booking.leg.originIata);
+  const to = cities.find((c) => hasOwnAirport(c) && c.iata === booking.leg.destinationIata);
   const pax = booking.passengers[0];
 
   const copy = () => {

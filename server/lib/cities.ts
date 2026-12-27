@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { parse } from "csv-parse/sync";
 import type { City } from "../../src/types.js";
+import { hasOwnAirport } from "../../src/lib/airport.js";
 import { haversineKm } from "../../src/lib/geo.js";
 
 interface Airport {
@@ -16,7 +17,24 @@ interface Airport {
   runwayM?: number;
 }
 
+/** A row of data/places.json (scripts/build-places.ts, ADR 0030). */
+export interface PlaceRow {
+  id: string;
+  /** Wikidata item. */
+  qid: string;
+  name: string;
+  country: string;
+  kind: "town" | "region";
+  lat: number;
+  lng: number;
+  population: number;
+  prominent?: true;
+}
+
 let cities: City[] = [];
+/** Towns and regions from data/places.json. Kept apart from `cities`: see allPlaces(). */
+let places: City[] = [];
+let byId = new Map<string, City>();
 /** IATA code → id of the city the airport serves (see cityForIata). */
 let homeByIata = new Map<string, string>();
 
@@ -41,7 +59,7 @@ function canonCountry(name: string): string {
   return (COUNTRY_ALIASES[name] ?? name).toLowerCase();
 }
 
-function slugify(city: string, country: string): string {
+export function slugify(city: string, country: string): string {
   return `${city}-${country}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -61,6 +79,9 @@ const sameName = (a: Airport, city: { name: string }) => a.city !== "" && nameKe
 const WIDEBODY_RUNWAY_M = 2500;
 const takesWidebody = (a: Airport) => (a.runwayM ?? 0) >= WIDEBODY_RUNWAY_M;
 
+/** Cheap first cut before haversine: a degree of latitude is never less than 110 km. */
+const outOfReach = (c: { lat: number }, a: Airport, km: number) => Math.abs(c.lat - a.lat) * 110 > km;
+
 /** The airport a city flies from. Exported for tests. */
 export function pickAirport(
   city: { name: string; lat: number; lng: number },
@@ -69,6 +90,7 @@ export function pickAirport(
 ): Airport | undefined {
   let best: { a: Airport; d: number; score: number } | undefined;
   for (const a of pool) {
+    if (outOfReach(city, a, maxKm)) continue;
     const d = haversineKm([city.lng, city.lat], [a.lng, a.lat]);
     if (d > maxKm) continue;
     // Plain case-insensitive match, as before the home rule existed: a looser
@@ -135,6 +157,31 @@ export function assignAirportHomes(
     if (near[0]) homes.set(a.iata, near[0].c.id);
   }
   return homes;
+}
+
+/** Farther than this, an airport is not a way to reach the place. */
+const AIRPORT_REACH_KM = 500;
+
+function nearestAirport(city: { lat: number; lng: number }, pool: Airport[]): Airport | undefined {
+  let best: { a: Airport; d: number } | undefined;
+  for (const a of pool) {
+    if (outOfReach(city, a, best?.d ?? AIRPORT_REACH_KM)) continue;
+    const d = haversineKm([city.lng, city.lat], [a.lng, a.lat]);
+    if (d <= AIRPORT_REACH_KM && (!best || d < best.d)) best = { a, d };
+  }
+  return best?.a;
+}
+
+function loadPlaces(listed: ReadonlySet<string>): City[] {
+  try {
+    const file = JSON.parse(readFileSync(join(process.cwd(), "data/places.json"), "utf-8")) as { places: PlaceRow[] };
+    return file.places
+      .filter((p) => !listed.has(p.id))
+      .map(({ id, name, country, kind, lat, lng, population, prominent }) => ({ id, name, lat, lng, country, population, kind, ...(prominent ? { prominent } : {}) }));
+  } catch {
+    console.warn("[cities] data/places.json missing: run scripts/build-places.ts");
+    return [];
+  }
 }
 
 export function loadCities(): void {
@@ -250,6 +297,27 @@ export function loadCities(): void {
     if (!existingIds.has(id)) synthesize(a, id, name);
   }
 
+  const added = loadPlaces(existingIds);
+
+  // The way to an airport elsewhere (ADR 0030). Places, and cities the 100 km rule above leaves
+  // without an airport, fly from the nearest one: they get its code but no `hub`, which stays the
+  // mark of a city with an airport of its own.
+  const airportById = new Map(airports.map((a) => [a.iata, a]));
+  for (const city of [...base, ...added]) {
+    if (!city.iata) {
+      const sameCountry = byCountry.get(canonCountry(city.country)) ?? [];
+      const a =
+        pickAirport(city, sameCountry, 100) ??
+        pickAirport(city, airports, 40) ??
+        nearestAirport(city, sameCountry) ??
+        nearestAirport(city, airports);
+      if (!a) continue;
+      city.iata = a.iata;
+    } else if (homeByIata.get(city.iata) === city.id) continue;
+    const a = airportById.get(city.iata)!;
+    city.airportKm = Math.round(haversineKm([city.lng, city.lat], [a.lng, a.lat]));
+  }
+
   // Native names (scripts/build-native-names.ts), for the map's label option.
   try {
     const native = JSON.parse(readFileSync(join(process.cwd(), "data/native-names.json"), "utf-8")) as {
@@ -270,7 +338,7 @@ export function loadCities(): void {
       zones: string[];
       cities: Record<string, [number, number]>;
     };
-    for (const city of base) {
+    for (const city of [...base, ...added]) {
       const g = geo.cities[city.id];
       if (!g) continue;
       if (g[0] >= 0) city.landmass = g[0];
@@ -281,17 +349,34 @@ export function loadCities(): void {
   }
 
   cities = base;
+  places = added;
+  byId = new Map();
+  // First wins, as a search from the front would: a few listed ids repeat.
+  for (const c of [...base, ...added]) if (!byId.has(c.id)) byId.set(c.id, c);
   console.log(
-    `[cities] Loaded ${cities.length} cities (${cities.filter((c) => c.iata).length} with airports)`
+    `[cities] Loaded ${cities.length} cities (${cities.filter((c) => c.hub).length} with airports) and ${places.length} places`
   );
 }
 
+/** The world cities list and the airport cities. */
 export function getCities(): City[] {
   return cities;
 }
 
+let everything: { cities: City[]; places: City[]; all: City[] } | undefined;
+
+/**
+ * getCities() and the towns and regions of data/places.json: everything a person can pick or name.
+ * Jobs that turn a position, an airport code or a country into one city keep to getCities(), so a
+ * night in Lisbon does not become a night in a suburb.
+ */
+export function allPlaces(): City[] {
+  if (everything?.cities !== cities || everything.places !== places) everything = { cities, places, all: [...cities, ...places] };
+  return everything.all;
+}
+
 export function getCityById(id: string): City | undefined {
-  return cities.find((c) => c.id === id);
+  return byId.get(id);
 }
 
 /**
@@ -309,7 +394,7 @@ export function cityForIata(code: string): City | undefined {
   }
   const hubRank = (c: City) => (c.hub === "large" ? 2 : c.hub === "medium" ? 1 : 0);
   return cities
-    .filter((c) => c.iata?.toUpperCase() === wanted)
+    .filter((c) => hasOwnAirport(c) && c.iata?.toUpperCase() === wanted)
     .sort((a, b) => hubRank(b) - hubRank(a) || b.population - a.population)[0];
 }
 
@@ -321,10 +406,11 @@ export function cityForIata(code: string): City | undefined {
 export function searchCities(query: string): City[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
+  const all = allPlaces();
 
   const isCountryQuery =
     q.length >= 4 &&
-    cities.some(
+    all.some(
       (c) => canonCountry(c.country).startsWith(q) || c.country.toLowerCase().startsWith(q)
     );
 
@@ -333,28 +419,29 @@ export function searchCities(query: string): City[] {
     if (c.capital) s += 400;
     if (c.hub === "large") s += 300;
     else if (c.hub === "medium") s += 100;
-    if (c.iata) s += 200;
+    if (c.hub) s += 200;
+    if (c.prominent) s += 50;
     s += Math.min(99, Math.floor(c.population / 200_000));
     return s;
   };
 
   if (isCountryQuery) {
-    const inCountry = cities.filter(
+    const inCountry = all.filter(
       (c) =>
         canonCountry(c.country).startsWith(q) || c.country.toLowerCase().startsWith(q)
     );
     // Country view = its airports: airport cities first, ranked.
     return inCountry
       .sort((a, b) => rank(b) - rank(a))
-      .filter((c, i) => c.iata || i < 5)
+      .filter((c, i) => c.hub || i < 5)
       .slice(0, 40);
   }
 
-  const scored = cities
+  const scored = all
     .map((c) => {
       const name = c.name.toLowerCase();
       let s = -1;
-      if (name === q || c.iata?.toLowerCase() === q) s = 3000;
+      if (name === q || (c.hub && c.iata?.toLowerCase() === q)) s = 3000;
       else if (name.startsWith(q)) s = 2000;
       else if (name.includes(q)) s = 1000;
       else if (c.airportName?.toLowerCase().includes(q)) s = 800;
