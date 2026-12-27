@@ -3,6 +3,7 @@
 
 import { jfetch } from "./journalApi";
 import type { VisaData } from "./visa/data";
+import { applyRuleRecords, type RuleRecords, type RuleStatus } from "./visa/ruleChecks";
 import type { VisaSettings } from "./visa/settings";
 import type { BorderRunOption, BufferOption, CheckResult, StayInput } from "./visa/engine";
 
@@ -23,12 +24,23 @@ export async function saveVisaSettings(s: VisaSettings): Promise<VisaSettings> {
   return (await jfetch<{ settings: VisaSettings }>("/api/visa/settings", { method: "PUT", body: JSON.stringify(rest) })).settings;
 }
 
+/** Puts the checked dates and accepted changes in force in this browser too (ADR 0029). */
+async function withRules<T>(p: Promise<T & { ruleRecords?: RuleRecords }>): Promise<T> {
+  const r = await p;
+  applyRuleRecords(r.ruleRecords ?? {});
+  return r;
+}
+
 export function getVisaData(): Promise<{ data: VisaData; settings: VisaSettings }> {
-  return jfetch("/api/visa/data");
+  return withRules(jfetch("/api/visa/data"));
 }
 
 export function getVisaDays(): Promise<{ today: string; stays: OwnerStay[]; data: VisaData; settings: VisaSettings }> {
-  return jfetch("/api/visa/days");
+  return withRules(jfetch("/api/visa/days"));
+}
+
+export function getVisaRules(): Promise<{ today: string; runner: { mode: "routine" | "api"; missing: string | null }; rules: RuleStatus[] }> {
+  return jfetch("/api/visa/rules");
 }
 
 export function checkVisaStays(stays: StayInput[], today?: string): Promise<CheckResult> {

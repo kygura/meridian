@@ -17,6 +17,7 @@ import { getPlaceNews } from "./placeNews.js";
 import { readRotation, stateOf } from "./rotation.js";
 import { getCitySeasonality } from "./seasonality.js";
 import { readSolverDoc, updateSolverDoc } from "./solverStore.js";
+import { decideRuleFinding } from "./visaRules.js";
 import { acceptPlan, activePlan, ownerVisaConstraints, prepareSolve, priorPresence, runSolve } from "./solverService.js";
 import { addDays, dueReminders, effectiveStatus, formatShortDate, hasDates, orderStays, todayIso, type RotationStay } from "../../src/lib/rotation.js";
 import { addMonthsToDate, evaluatePlan, planOf } from "../../src/lib/solver/engine.js";
@@ -235,9 +236,11 @@ export async function runReplan(opts: { now?: Date; force?: boolean; deps?: Repl
     d.shifts = memory;
     d.fareBaselines = fareBaselines;
     if (proposal && !d.proposals.some((p) => p.id === proposal!.id)) {
-      for (const p of d.proposals) if (p.status === "open" || p.status === "snoozed") p.status = "superseded";
+      // A visa-rule difference (ADR 0029) shares the queue but not the subject: a new plan B leaves it waiting.
+      const waiting = (p: Proposal) => p.status === "open" || p.status === "snoozed";
+      for (const p of d.proposals) if (waiting(p) && !p.rule) p.status = "superseded";
       d.proposals.unshift(proposal);
-      d.proposals = d.proposals.slice(0, 50);
+      d.proposals = d.proposals.filter((p, i) => i < 50 || (p.rule && waiting(p)));
       report.proposals = 1;
     }
     d.lastReplan = { at: now.toISOString(), shifts: report.shifts, proposals: report.proposals, notes: report.notes };
@@ -342,7 +345,10 @@ export async function decideProposal(id: string, action: "accept" | "dismiss" | 
   if (!p) return { error: "not_found", message: "No such proposal." };
   if (p.status !== "open" && p.status !== "snoozed") return { error: "not_open", message: `This proposal was already ${p.status}.` };
   let result: { added?: number; removed?: number } = {};
-  if (action === "accept") {
+  if (p.rule) {
+    const failed = action === "snooze" ? null : await decideRuleFinding(p.rule, action, now);
+    if (failed) return failed;
+  } else if (action === "accept") {
     if (!p.planB) return { error: "no_plan_b", message: "This proposal has no plan B to accept." };
     // Refuse a stale plan B: a stay it kept fixed has since been changed or removed.
     const rot = stateOf(await readRotation());

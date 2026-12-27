@@ -3,6 +3,7 @@
 
 import type { Constraints, Preference, ProposedRotation, Weights } from "./types";
 import type { StayKind } from "../rotation";
+import type { RuleFinding } from "../visa/ruleChecks";
 
 export interface PoolEntry {
   cityId: string;
@@ -110,7 +111,7 @@ export interface StayChange {
   after?: { start: string; end: string };
 }
 
-/** A re-plan the owner can accept, dismiss or snooze. Nothing changes until accepted. */
+/** A re-plan, or a difference in a visa rule, that the owner can accept, dismiss or snooze. Nothing changes until accepted. */
 export interface Proposal {
   id: string;
   createdAt: string;
@@ -138,6 +139,8 @@ export interface Proposal {
   } | null;
   /** Why there is no plan B, when there isn't one. */
   note?: string;
+  /** Set when the monthly check raised it (ADR 0029): there are then no shifts and no plan B. */
+  rule?: RuleFinding;
 }
 
 /** Memory per shift key, for hysteresis and cooldown. */

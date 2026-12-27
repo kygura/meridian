@@ -21,6 +21,7 @@ import {
   TAX_WARN_DAYS,
 } from "../../../lib/visa/engine";
 import type { VisaSettings } from "../../../lib/visa/settings";
+import { RuleAges } from "../../visa/RuleAges";
 import { SourceLink, ViolationList, VisaDisclaimer } from "../../visa/VisaParts";
 import "./days.css";
 
@@ -70,11 +71,14 @@ function Days({ today, stays, data, settings }: Loaded) {
 
   if (!passports.length) {
     return (
-      <EmptyState
-        icon={<IconCalendar />}
-        title="Add your passport to count your days"
-        description="Settings › Visas holds the passports you travel on, your legal residency and the countries to watch for tax days. The counts below use your journal, dated trips and rotation."
-      />
+      <div className="plan-days">
+        <EmptyState
+          icon={<IconCalendar />}
+          title="Add your passport to count your days"
+          description="Settings › Visas holds the passports you travel on, your legal residency and the countries to watch for tax days. The counts use your journal, dated trips and rotation."
+        />
+        <RuleAges />
+      </div>
     );
   }
 
@@ -181,9 +185,11 @@ function Days({ today, stays, data, settings }: Loaded) {
           </ul>
         </Disclosure>
         <p className="plan-days-note">
-          Entry data: <SourceLink title={data.sources.requirements?.name ?? "dataset"} url={data.sources.requirements?.url} checked={data.sources.requirements?.fetchedAt} /> (dataset of {data.sources.requirements?.datasetUpdated ?? "unknown date"}), and the curated rules in Meridian, each with its own source and checked date.
+          Entry data: <SourceLink title={data.sources.requirements?.name ?? "dataset"} url={data.sources.requirements?.url} checked={data.sources.requirements?.fetchedAt} /> (dataset of {data.sources.requirements?.datasetUpdated ?? "unknown date"}), and the hand-checked rules below.
         </p>
       </section>
+
+      <RuleAges />
     </div>
   );
 }

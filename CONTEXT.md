@@ -547,6 +547,14 @@ in the EU but outside it. Does not apply with an EU, EEA or Swiss passport.
 A hand-written row in `data/visa-curated.json` (a zone, a regime, a nomad visa, a yellow-fever
 requirement, a tax test, a border-run note), each with a source link and the date it was checked.
 
+**Rule Record** (ADR 0029):
+What the monthly check knows about one Curated Rule: the day its source last agreed, the last
+failed read, and changes the Owner accepted. Laid over the file, until that row is edited there.
+
+**Rule Difference**:
+Text at a rule's source that the rule does not say. A Proposal in the re-plan queue with the
+source, the text found and the suggested values; the rule stays as it is until the Owner accepts.
+
 **Verdict**:
 One stay checked: within limit, close to it, over it (with the first day over), visa first, no
 entry, free, or no data; with passport validity and yellow fever flags.

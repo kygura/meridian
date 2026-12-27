@@ -62,3 +62,31 @@ a.visa-source {
   font-size: var(--text-xs);
   color: var(--muted);
 }
+
+/* Age of the hand-checked rules (ADR 0029). */
+.visa-overdue {
+  border-color: var(--warning);
+  font-size: var(--text-sm);
+}
+.visa-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.visa-rules li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.visa-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}

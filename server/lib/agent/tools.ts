@@ -21,6 +21,7 @@ import {
 } from "../flightSearch.js";
 import { haversineKm } from "../../../src/lib/geo.js";
 import { getVisaData } from "../visaData.js";
+import { loadRuleRecords } from "../visaRuleStore.js";
 import { getVisaSettings } from "../visaStore.js";
 import { ownerStays } from "../visaService.js";
 import { checkStays, schengenSummary, type StayInput } from "../../../src/lib/visa/engine.js";
@@ -573,6 +574,7 @@ export async function checkVisa(raw: CheckVisaParams, ctx: { unlocked: boolean }
   try {
     const data = getVisaData();
     if (!data) return { error: "no_data", message: "The visa data file is missing on this server." };
+    await loadRuleRecords();
     const needsOwner = !p.data.passports?.length || p.data.includeMyStays;
     if (needsOwner && !ctx.unlocked) return { ...VISA_LOCKED };
     const settings = needsOwner ? await getVisaSettings() : null;

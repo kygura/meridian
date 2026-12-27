@@ -9,10 +9,12 @@ import { readRotation, stateOf } from "./rotation.js";
 import { getAllCitySeasonality } from "./seasonality.js";
 import { getVisaData } from "./visaData.js";
 import { advisoriesForCountry } from "./phenomena.js";
+import { loadRuleRecords } from "./visaRuleStore.js";
 import { getVisaSettings } from "./visaStore.js";
 import { stayPresence, todayIso } from "../../src/lib/rotation.js";
 import { borderRunOptions, checkStays, schengenBuffers, type Place, type StayInput } from "../../src/lib/visa/engine.js";
 import { isoOf, sliceFor, type VisaData } from "../../src/lib/visa/data.js";
+import type { RuleRecords } from "../../src/lib/visa/ruleChecks.js";
 import { expiryByPassport, passportCodes, type VisaSettings } from "../../src/lib/visa/settings.js";
 
 export interface OwnerStay extends StayInput {
@@ -88,13 +90,15 @@ export interface VisaContext {
   data: VisaData;
   settings: VisaSettings;
   passports: string[];
+  /** What the monthly check recorded; already laid over the curated rules here, sent to the browser to do the same. */
+  ruleRecords: RuleRecords;
 }
 
 export async function visaContext(): Promise<VisaContext | { error: string }> {
   const data = getVisaData();
   if (!data) return { error: "The visa data file is missing on this server (data/visa-requirements.json). Run npm run build:visa." };
-  const settings = await getVisaSettings();
-  return { data, settings, passports: passportCodes(settings) };
+  const [settings, ruleRecords] = await Promise.all([getVisaSettings(), loadRuleRecords()]);
+  return { data, settings, passports: passportCodes(settings), ruleRecords };
 }
 
 /** The slice of the data the browser needs: the owner's passports' rows, names, validity, sources. */
